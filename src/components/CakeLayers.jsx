@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CAKE_LAYERS, UTENSILS, UTENSIL_PATHS } from '../data/projects/chicagoCake.js'
+import { driveFrames } from '../utils/frameLoop.js'
 
 /**
  * The forward-selection results as one cake, eaten from the top down.
@@ -104,7 +105,7 @@ export default function CakeLayers() {
     setCutting(-1)
     setProgress(0)
 
-    let raf = 0
+    let stop = () => {}
     const runColumn = (i) => {
       if (i >= CAKE_LAYERS.length) return
       setCutting(i)
@@ -118,21 +119,22 @@ export default function CakeLayers() {
         setCutting(-1)
         timers.current.push(setTimeout(() => runColumn(i + 1), GAP_MS))
       }
-      const tick = (now) => {
+      setProgress(0)
+      /* A timer takes the loop over when the browser is not serving animation
+         frames, so each column is still eaten rather than vanishing at once. */
+      stop = driveFrames((now) => {
         const p = clamp01((now - t0) / BITE_MS)
         setProgress(p)
-        if (p < 1) raf = requestAnimationFrame(tick)
-        else finish()
-      }
-      setProgress(0)
-      raf = requestAnimationFrame(tick)
-      /* rAF does not run in every embedded browser and is throttled to nothing
-         in a background tab; without this the cake never gets eaten. */
+        if (p < 1) return true
+        finish()
+        return false
+      })
+      /* And if neither is running, the column still finishes. */
       timers.current.push(setTimeout(finish, BITE_MS + 300))
     }
     timers.current.push(setTimeout(() => runColumn(0), LEAD_MS))
     return () => {
-      cancelAnimationFrame(raf)
+      stop()
       timers.current.forEach(clearTimeout)
       timers.current = []
     }

@@ -13,6 +13,7 @@ import {
   YAxis,
 } from 'recharts'
 import ModelRace from './ModelRace.jsx'
+import { driveFrames } from '../utils/frameLoop.js'
 
 /**
  * Interactive charts for a project detail page.
@@ -90,27 +91,27 @@ function useTween(runKey, duration = DURATION) {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    if (reduced || typeof requestAnimationFrame === 'undefined') {
+    if (reduced) {
       setT(1)
       return undefined
     }
 
     setT(0)
-    let raf = 0
     let startTs
-    const step = (ts) => {
+    // A timer takes the loop over when the browser is not serving animation
+    // frames, so the chart still grows rather than appearing already drawn.
+    const stop = driveFrames((ts) => {
       if (startTs === undefined) startTs = ts
       const p = Math.min(1, (ts - startTs) / duration)
       setT(p >= 1 ? 1 : easeOut(p))
-      if (p < 1) raf = requestAnimationFrame(step)
-    }
-    raf = requestAnimationFrame(step)
+      return p < 1
+    })
 
-    // If rAF never advances, land on the final frame anyway.
+    // And if neither is running, land on the final frame anyway.
     const failsafe = window.setTimeout(() => setT(1), duration + 500)
 
     return () => {
-      cancelAnimationFrame(raf)
+      stop()
       window.clearTimeout(failsafe)
     }
   }, [runKey, duration])

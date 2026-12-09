@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ALBUMS, PAIRS } from '../data/projects/erasAlbums.js'
+import { driveFrames } from '../utils/frameLoop.js'
 
 /**
  * Average Spotify popularity per album, each bar condensed out of a drift of
@@ -143,7 +144,6 @@ export default function ErasBars() {
       return undefined
     }
 
-    let raf = 0
     let settled = false
     const t0 = performance.now()
     const finish = () => {
@@ -151,19 +151,20 @@ export default function ErasBars() {
       settled = true
       frame(TOTAL)
     }
-    const tick = (now) => {
+    frame(0)
+    /* A timer takes the loop over when the browser is not serving animation
+       frames, so the bars still form rather than appearing already built. */
+    const stop = driveFrames((now) => {
       const ms = now - t0
       frame(ms)
-      if (ms < TOTAL) raf = requestAnimationFrame(tick)
-      else finish()
-    }
-    frame(0)
-    raf = requestAnimationFrame(tick)
-    /* rAF does not run in every embedded browser and is throttled to nothing in
-       a background tab; without this no bar ever forms. */
+      if (ms < TOTAL) return true
+      finish()
+      return false
+    })
+    /* And if neither is running, the closing frame still arrives. */
     const failsafe = setTimeout(finish, TOTAL + 400)
     return () => {
-      cancelAnimationFrame(raf)
+      stop()
       clearTimeout(failsafe)
     }
   }, [reduced, runId])

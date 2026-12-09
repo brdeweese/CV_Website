@@ -2,6 +2,7 @@ import { useRef, useEffect, useState, useCallback } from 'react';
 import { feature } from 'topojson-client';
 import worldTopo from 'world-atlas/countries-110m.json';
 import { RAW, AGE_BANDS } from '../data/projects/immigrationRaw.js';
+import { driveFrames } from '../utils/frameLoop.js';
 
 // ── Config ─────────────────────────────────────────────────────────────────────
 const SCALE_FACTOR        = 10;
@@ -228,7 +229,6 @@ export default function MigrationMap({ gender, activeBands, setCurrentQuarterIdx
   }, []);
 
   const canvasRef  = useRef(null);
-  const rafRef     = useRef(null);
   const tlRef      = useRef(null);
   const isDragging = useRef(false);
   const propRef    = useRef({ gender, activeBands });
@@ -327,7 +327,6 @@ export default function MigrationMap({ gender, activeBands, setCurrentQuarterIdx
 
     let uiCtr = 0;
     function tick() {
-      rafRef.current = requestAnimationFrame(tick);
       const { gender:gF, activeBands:bF } = propRef.current;
       const A = animRef.current;
 
@@ -387,10 +386,14 @@ export default function MigrationMap({ gender, activeBands, setCurrentQuarterIdx
       drawScene(canvas, A.dims, A.lines);
     }
 
-    tick();
+    /* A timer takes the loop over when the browser is not serving animation
+       frames, so the map still draws rather than standing still. The loop
+       counts frames rather than milliseconds, so on the timer it simply runs
+       at the timer's pace. */
+    const stop = driveFrames(() => { tick(); return true; });
     const ro = new ResizeObserver(updateDims);
     ro.observe(canvas);
-    return () => { cancelAnimationFrame(rafRef.current); ro.disconnect(); };
+    return () => { stop(); ro.disconnect(); };
   }, []); // eslint-disable-line
 
   // ── Timeline scrubbing ────────────────────────────────────────────────────────

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
 
+import { driveFrames } from '../utils/frameLoop.js'
+
 /**
  * Bounces the "MSc" badge off the a in Brina, then off the e in DeWeese, and
  * settles it in the empty space above the closing "eese".
@@ -37,7 +39,7 @@ export function useMscFlight() {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-    let raf = 0
+    let stopFrame = () => {}
     let settle = 0
     let flight = null
 
@@ -197,9 +199,12 @@ export function useMscFlight() {
     // sitting well above the letters. So position immediately (still invisible),
     // then re-measure and launch once the layout has settled.
     const start = () => {
-      raf = requestAnimationFrame(() => {
+      /* One frame's delay, or a timer's worth if the browser is not serving
+         frames. Without the fallback the badge never places and never flies. */
+      stopFrame = driveFrames(() => {
         place(false)
         settle = window.setTimeout(() => place(!hasFlown.current), 240)
+        return false
       })
     }
     if (document.fonts?.ready) {
@@ -224,7 +229,7 @@ export function useMscFlight() {
     const onResize = () => place(false)
     window.addEventListener('resize', onResize)
     return () => {
-      cancelAnimationFrame(raf)
+      stopFrame()
       window.clearTimeout(settle)
       observer?.disconnect()
       window.removeEventListener('resize', onResize)

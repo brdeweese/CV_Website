@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { driveFrames } from '../utils/frameLoop.js'
 
 /**
  * The resilience categorisation, drawn as the journey in the research's own
@@ -375,7 +376,6 @@ export default function ResilienceFork() {
       return undefined
     }
 
-    let raf = 0
     let settled = false
     const t0 = performance.now()
     const finish = () => {
@@ -383,19 +383,20 @@ export default function ResilienceFork() {
       settled = true
       frame(1)
     }
-    const tick = (now) => {
+    frame(0)
+    /* A timer takes the loop over when the browser is not serving animation
+       frames, so the plane still flies rather than arriving already landed. */
+    const stop = driveFrames((now) => {
       const t = Math.min(1, (now - t0) / RUN_MS)
       frame(t)
-      if (t < 1) raf = requestAnimationFrame(tick)
-      else finish()
-    }
-    frame(0)
-    raf = requestAnimationFrame(tick)
-    /* rAF is throttled to nothing in a background tab and absent in some
-       embedded browsers; without this the plane never leaves. */
+      if (t < 1) return true
+      finish()
+      return false
+    })
+    /* And if neither is running, the plane still leaves. */
     const failsafe = setTimeout(finish, RUN_MS + 500)
     return () => {
-      cancelAnimationFrame(raf)
+      stop()
       clearTimeout(failsafe)
     }
   }, [reduced, runId])

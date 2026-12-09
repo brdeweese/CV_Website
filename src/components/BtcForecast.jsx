@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BTC_ACTUAL, BTC_FORECASTS, BTC_START } from '../data/projects/bitcoinForecast.js'
 import { BTC_MODELS } from '../data/projects/bitcoin.js'
+import { driveFrames } from '../utils/frameLoop.js'
 
 /**
  * The 30-day out-of-sample window, with the models arriving one at a time.
@@ -95,7 +96,6 @@ export default function BtcForecast() {
   /* Draw the active line, hold, then hand over to the next model. */
   useEffect(() => {
     if (!playing || reduced) return undefined
-    let raf = 0
     let timer = 0
     let settled = false
     const t0 = performance.now()
@@ -109,23 +109,24 @@ export default function BtcForecast() {
       } else setPlaying(false)
     }
 
-    const tick = (now) => {
+    setProgress(0)
+
+    /* A timer takes the loop over when the browser is not serving animation
+       frames, so each line is still drawn rather than appearing complete. */
+    const stop = driveFrames((now) => {
       const p = Math.min(1, (now - t0) / DRAW_MS)
       setProgress(p)
-      if (p < 1) raf = requestAnimationFrame(tick)
-      else finish()
-    }
+      if (p < 1) return true
+      finish()
+      return false
+    })
 
-    setProgress(0)
-    raf = requestAnimationFrame(tick)
-
-    /* rAF is throttled to a standstill in a background tab and never runs at
-       all in some embedded browsers. Without this the sequence stops on
-       whichever model it was drawing and never hands over. */
+    /* And if neither is running, the sequence still hands over rather than
+       stopping on whichever model it was drawing. */
     const failsafe = setTimeout(finish, DRAW_MS + 400)
 
     return () => {
-      cancelAnimationFrame(raf)
+      stop()
       clearTimeout(timer)
       clearTimeout(failsafe)
     }

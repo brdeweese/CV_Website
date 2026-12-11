@@ -118,6 +118,7 @@ export const experience = [
     org: 'Arden University',
     location: 'London, England',
     discipline: 'data',
+    disciplineLabel: 'Teaching & Technology',
     summary:
       'Lecturing on the foundation year and acting as personal academic coach, having built and implemented the AI tools behind both, now being carried into the new foundation year plan as the university moves towards a more AI and technology-led model of delivery.',
     points: [

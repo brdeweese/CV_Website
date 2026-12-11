@@ -81,6 +81,20 @@ export default function CareerTimeline() {
     }
   }, [])
 
+  /* A role can sit in two areas. Each distinct pair needs one stripe
+     pattern, not one per row. */
+  const slashPairs = useMemo(
+    () =>
+      [
+        ...new Set(
+          rows
+            .filter((r) => r.discipline2)
+            .map((r) => `${r.discipline}|${r.discipline2}`)
+        ),
+      ].map((k) => k.split('|')),
+    [rows]
+  )
+
   return (
     <figure className="tl reveal">
       <div className="tl-head">
@@ -127,6 +141,25 @@ export default function CareerTimeline() {
             strokeDasharray="3 3"
           />
 
+          {/* A role in two areas is slashed between both colours. The tag
+              beside the entry names both in words, so the stripes are
+              reinforcement and never the only signal. */}
+          <defs>
+            {slashPairs.map(([a, b]) => (
+              <pattern
+                key={`${a}-${b}`}
+                id={`tl-slash-${a}-${b}`}
+                width="9"
+                height="9"
+                patternUnits="userSpaceOnUse"
+                patternTransform="rotate(-45)"
+              >
+                <rect width="9" height="9" fill={`var(--${a})`} />
+                <rect width="4.5" height="9" fill={`var(--${b})`} />
+              </pattern>
+            ))}
+          </defs>
+
           {/* Baseline under the plot */}
           <line
             className="tl-axis"
@@ -137,7 +170,12 @@ export default function CareerTimeline() {
           />
 
           {rows.map((r) => (
-            <g className="tl-row" key={r.id} data-discipline={r.discipline}>
+            <g
+              className="tl-row"
+              key={r.id}
+              data-discipline={r.discipline}
+              data-discipline-2={r.discipline2}
+            >
               {/* Full-width transparent hit target, larger than the bar itself */}
               <rect x="0" y={r.rowTop} width={VB_W} height={ROW_H} fill="transparent" />
 
@@ -165,7 +203,11 @@ export default function CareerTimeline() {
                 width={r.width}
                 height={BAR_H}
                 rx="4"
-                fill="var(--accent)"
+                fill={
+                  r.discipline2
+                    ? `url(#tl-slash-${r.discipline}-${r.discipline2})`
+                    : 'var(--accent)'
+                }
               >
                 <title>{`${r.role}, ${r.org} — ${r.exact}`}</title>
               </rect>

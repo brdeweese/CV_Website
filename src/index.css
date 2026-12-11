@@ -310,6 +310,20 @@
 [data-discipline='teaching'] {
   --accent: var(--teaching);
 }
+
+/* A second slot, for work that sits in two areas at once. */
+[data-discipline-2='economics'] {
+  --accent-2: var(--economics);
+}
+[data-discipline-2='data'] {
+  --accent-2: var(--data);
+}
+[data-discipline-2='teaching'] {
+  --accent-2: var(--teaching);
+}
+[data-discipline-2='tourism'] {
+  --accent-2: var(--tourism);
+}
 [data-discipline='tourism'] {
   --accent: var(--tourism);
 }
@@ -469,6 +483,22 @@ button {
   border-radius: 50%;
   background: var(--accent, var(--ink-3));
   flex-shrink: 0;
+}
+
+/* Two areas: the dot is slashed between both, matching the timeline bar.
+   The label spells both out, so nothing rests on reading the split. */
+.tag-disc[data-discipline-2]::before {
+  background: linear-gradient(
+    135deg,
+    var(--accent) 0 50%,
+    var(--accent-2) 50% 100%
+  );
+}
+
+/* Naming two areas doubles the text, which will not fit one line on a
+   narrow screen, so this tag alone is allowed to wrap. */
+.tag-disc[data-discipline-2] {
+  white-space: normal;
 }
 
 /* --- Navigation ----------------------------------------------------------- */
@@ -745,13 +775,6 @@ button {
   fill-opacity: 0.16;
   stroke: var(--accent);
   stroke-width: 1.5;
-}
-
-/* The fourth set. Ink rather than a fourth hue — see DisciplineVenn.jsx. */
-.venn-circle--ink {
-  fill: var(--ink);
-  fill-opacity: 0.09;
-  stroke: var(--ink);
 }
 
 .venn-core {
@@ -1982,15 +2005,6 @@ button {
   );
   mix-blend-mode: multiply;
 }
-.orb--ink {
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(11, 11, 11, 0.15) 0%,
-    rgba(11, 11, 11, 0.24) 72%,
-    rgba(11, 11, 11, 0.32) 100%
-  );
-}
-
 /* Highlight and inner shading. Offset toward the outer side of each sphere so
    it lights the same area the label occupies. Rides the orbit rather than
    counter-rotating, so light and label never drift apart. */
@@ -2132,26 +2146,12 @@ button {
   :root:where(:not([data-theme='light'])) .orb {
     mix-blend-mode: screen;
   }
-  :root:where(:not([data-theme='light'])) .orb--ink {
-    background: radial-gradient(
-      circle at 50% 50%,
-      rgba(255, 255, 255, 0.14) 0%,
-      rgba(255, 255, 255, 0.24) 100%
-    );
-  }
   :root:where(:not([data-theme='light'])) .orb-label {
     color: #ffffff;
   }
 }
 :root[data-theme='dark'] .orb {
   mix-blend-mode: screen;
-}
-:root[data-theme='dark'] .orb--ink {
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.24) 100%
-  );
 }
 :root[data-theme='dark'] .orb-label {
   color: #ffffff;

@@ -70,14 +70,14 @@ export const disciplines = {
   },
   teaching: {
     id: 'teaching',
-    label: 'Teaching & Technology',
-    short: 'TEACH',
+    label: 'Lecturing & Research',
+    short: 'LECT',
     blurb:
-      'Teaching covers lecturing, module leadership, and the technology I build to support it. I lecture on the foundation year at Arden University, where I built and implemented the AI simulators used in my teaching. I previously led a foundation year capstone module across five campuses and delivered training for fellow lecturers on using gamification and AI tools in the classroom.',
+      'Lecturing covers teaching, module leadership, and the technology I build to support both. I lecture on the foundation year at Arden University, where I built and implemented the AI simulators used in my teaching. I previously led a foundation year capstone module across five campuses and delivered training for fellow lecturers on using gamification and AI tools in the classroom.',
   },
   tourism: {
     id: 'tourism',
-    label: 'Tourism & Research',
+    label: 'Tourism Industry Analysis',
     short: 'TOUR',
     blurb:
       'Tourism management covers destination planning, industry structure, and the economic and social impacts of visitors. I hold an MSc in Tourism Management and completed Irish Research Council funded research on resilience in the tourism sector.',
@@ -126,6 +126,7 @@ export const experience = [
     org: 'Arden University',
     location: 'London, England',
     discipline: 'teaching',
+    discipline2: 'data',
     summary:
       'Lecturing on the foundation year and acting as personal academic coach, having built and implemented the AI tools behind both, now being carried into the new foundation year plan as the university moves towards a more AI and technology-led model of delivery.',
     points: [
@@ -145,6 +146,7 @@ export const experience = [
     org: 'Global Banking School',
     location: 'London, England',
     discipline: 'teaching',
+    discipline2: 'data',
     summary:
       'Module Lead across the Accounting and Financial Management and Business and Tourism Management programmes, leading delivery of a foundation year capstone across five campuses for a teaching team of 12 to 15 and more than 800 students each cycle.',
     points: [

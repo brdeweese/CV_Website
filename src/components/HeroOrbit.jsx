@@ -39,7 +39,12 @@ const ORBS = [
     discipline: 'tourism',
     lines: ['Tourism Industry', 'Analysis'],
   },
-  { key: 'lecturing', pos: 'br', tone: 'ink', lines: ['Lecturing &', 'Research'] },
+  {
+    key: 'lecturing',
+    pos: 'br',
+    discipline: 'teaching',
+    lines: ['Lecturing &', 'Research'],
+  },
 ]
 
 export default function HeroOrbit() {
@@ -52,7 +57,7 @@ export default function HeroOrbit() {
             className={`orb-slot orb-slot--${o.pos}`}
             data-discipline={o.discipline}
           >
-            <div className={`orb${o.tone === 'ink' ? ' orb--ink' : ''}`} />
+            <div className="orb" />
             <div className="orb-gloss" />
           </div>
         ))}

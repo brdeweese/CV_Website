@@ -315,15 +315,33 @@ export default function MigrationMap({ gender, activeBands, setCurrentQuarterIdx
     const { gender:gF, activeBands:bF } = propRef.current;
     const { nF, nM, fRaw, mRaw } = quarterCounts(0, gF, bF);
     A.fRaw = fRaw; A.mRaw = mRaw;
-    // Tutorial intro: first male line draws slowly, then first female, then the
-    // remaining arcs burst in — all timed to fit within Q1_BUDGET frames.
-    if (nM > 0) A.lines.push({ type:'m', seed:A.seedCtr++, drawP:0, opacity:1, status:'drawing', delay:0,   speed:SLOW_SPEED });
-    if (nF > 0) A.lines.push({ type:'f', seed:A.seedCtr++, drawP:0, opacity:1, status:'drawing', delay:60,  speed:SLOW_SPEED });
-    const nBurst = Math.max(0, nM-1) + Math.max(0, nF-1);
-    let bi = 0;
-    const burstDelay = () => nBurst > 1 ? Math.round(120 + (bi++ / (nBurst-1)) * 60) : (bi++, 120);
-    for (let i = 1; i < nM; i++) A.lines.push({ type:'m', seed:A.seedCtr++, drawP:0, opacity:1, status:'drawing', delay:burstDelay(), speed:SLOW_SPEED, accel:0.03, maxSpeed:0.8 });
-    for (let i = 1; i < nF; i++) A.lines.push({ type:'f', seed:A.seedCtr++, drawP:0, opacity:1, status:'drawing', delay:burstDelay(), speed:SLOW_SPEED, accel:0.03, maxSpeed:0.8 });
+
+    /* A visitor who has asked for less movement gets the quarter already drawn
+       and paused, rather than arcs flying across the map unasked. Nothing is
+       taken away: the timeline still scrubs and the play button still plays,
+       so the animation is there for anyone who goes looking for it. Only the
+       opening is gated. A later quarter, or a restart, is something the
+       visitor asked for. */
+    const quiet =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (quiet) {
+      A.playing = false;
+      A.manual  = true;
+      rebuildForFilters(A, gF, bF);
+      setUi(prev => ({ ...prev, playing:false, fRaw:A.fRaw, mRaw:A.mRaw }));
+    } else {
+      // Tutorial intro: first male line draws slowly, then first female, then the
+      // remaining arcs burst in — all timed to fit within Q1_BUDGET frames.
+      if (nM > 0) A.lines.push({ type:'m', seed:A.seedCtr++, drawP:0, opacity:1, status:'drawing', delay:0,   speed:SLOW_SPEED });
+      if (nF > 0) A.lines.push({ type:'f', seed:A.seedCtr++, drawP:0, opacity:1, status:'drawing', delay:60,  speed:SLOW_SPEED });
+      const nBurst = Math.max(0, nM-1) + Math.max(0, nF-1);
+      let bi = 0;
+      const burstDelay = () => nBurst > 1 ? Math.round(120 + (bi++ / (nBurst-1)) * 60) : (bi++, 120);
+      for (let i = 1; i < nM; i++) A.lines.push({ type:'m', seed:A.seedCtr++, drawP:0, opacity:1, status:'drawing', delay:burstDelay(), speed:SLOW_SPEED, accel:0.03, maxSpeed:0.8 });
+      for (let i = 1; i < nF; i++) A.lines.push({ type:'f', seed:A.seedCtr++, drawP:0, opacity:1, status:'drawing', delay:burstDelay(), speed:SLOW_SPEED, accel:0.03, maxSpeed:0.8 });
+    }
 
     let uiCtr = 0;
     function tick() {

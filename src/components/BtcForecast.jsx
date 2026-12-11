@@ -95,7 +95,14 @@ export default function BtcForecast() {
 
   /* Draw the active line, hold, then hand over to the next model. */
   useEffect(() => {
-    if (!playing || reduced) return undefined
+    /* Reduced motion gets the line already drawn rather than drawing
+       itself. Without this, progress stays at zero, so the forecast is simply
+       absent while the caption underneath goes on describing it. */
+    if (reduced) {
+      setProgress(1)
+      return undefined
+    }
+    if (!playing) return undefined
     let timer = 0
     let settled = false
     const t0 = performance.now()

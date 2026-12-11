@@ -21,7 +21,7 @@ const FILES = `${import.meta.env.BASE_URL}files/`
 export const profile = {
   name: 'Brina DeWeese',
   credential: 'MSc',
-  role: 'Lecturer & Module Lead',
+  role: 'Lecturer & Data Scientist',
   location: 'London, England',
   email: 'Brina.DeWeese@gmail.com',
   linkedin: 'https://www.linkedin.com/in/brina-deweese-data-science-economics/',

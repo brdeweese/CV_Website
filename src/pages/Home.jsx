@@ -104,7 +104,7 @@ export default function Home() {
           </span>
 
           <p className="hero-tagline">
-            I am a lecturer and module leader, combining industry experience with academic
+            Lecturer &amp; Module leader, combining industry experience with academic
             research in <b>economics</b>, <b>data science</b>, and <b>tourism</b>.
           </p>
 

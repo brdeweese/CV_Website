@@ -79,8 +79,15 @@ function homes(i) {
   }))
 }
 
+/* RUNS WHATEVER THE VISITOR'S MOTION SETTING SAYS.
+
+   A deliberate exception, chosen by the site's owner, alongside the resilience
+   fork, the migration map, the cake and the bitcoin forecast.
+
+   The bars growing in era order is the shape of the career, and the point is
+   how much later eras tower over the early ones. Dropped in finished, it is a
+   bar chart you have to read; grown, it is a story you watched happen. */
 export default function ErasBars() {
-  const [reduced, setReduced] = useState(false)
   const [runId, setRunId] = useState(0)
   const [hover, setHover] = useState(null)
   const noteRefs = useRef([])
@@ -88,14 +95,6 @@ export default function ErasBars() {
   const valueRefs = useRef([])
 
   const layout = ALBUMS.map((_, i) => homes(i))
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => setReduced(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
 
   useEffect(() => {
     const frame = (ms) => {
@@ -139,11 +138,6 @@ export default function ErasBars() {
       })
     }
 
-    if (reduced) {
-      frame(TOTAL)
-      return undefined
-    }
-
     let settled = false
     const t0 = performance.now()
     const finish = () => {
@@ -167,7 +161,7 @@ export default function ErasBars() {
       stop()
       clearTimeout(failsafe)
     }
-  }, [reduced, runId])
+  }, [runId])
 
   const replay = useCallback(() => setRunId((n) => n + 1), [])
   const ticks = [0, 20, 40, 60, 80]

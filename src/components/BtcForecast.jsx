@@ -71,37 +71,24 @@ function useWidth() {
 
 export default function BtcForecast() {
   const [hostRef, width] = useWidth()
+/* RUNS WHATEVER THE VISITOR'S MOTION SETTING SAYS.
+
+   A deliberate exception, chosen by the site's owner, alongside the resilience
+   fork and the migration map. The point of this one is the comparison between five models, and it makes it
+   by drawing each forecast against the actual price in turn and handing over to
+   the next. Standing still it shows one model and a row of buttons.
+
+   This also removes the reason the line used to be missing entirely: it now
+   draws itself rather than depending on a state that was never set. */
   const height = width && width < 560 ? 300 : 380
 
   const [active, setActive] = useState(0)
   const [progress, setProgress] = useState(0)
   const [playing, setPlaying] = useState(true)
   const [hover, setHover] = useState(null)
-  const [reduced, setReduced] = useState(false)
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => {
-      setReduced(mq.matches)
-      if (mq.matches) {
-        setPlaying(false)
-        setProgress(1)
-      }
-    }
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
 
   /* Draw the active line, hold, then hand over to the next model. */
   useEffect(() => {
-    /* Reduced motion gets the line already drawn rather than drawing
-       itself. Without this, progress stays at zero, so the forecast is simply
-       absent while the caption underneath goes on describing it. */
-    if (reduced) {
-      setProgress(1)
-      return undefined
-    }
     if (!playing) return undefined
     let timer = 0
     let settled = false
@@ -137,7 +124,7 @@ export default function BtcForecast() {
       clearTimeout(timer)
       clearTimeout(failsafe)
     }
-  }, [active, playing, reduced])
+  }, [active, playing])
 
   const jump = useCallback((i) => {
     setPlaying(false)

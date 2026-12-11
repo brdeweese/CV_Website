@@ -75,32 +75,26 @@ function frillPath(i) {
   return d
 }
 
+/* RUNS WHATEVER THE VISITOR'S MOTION SETTING SAYS.
+
+   A deliberate exception, chosen by the site's owner, alongside the resilience
+   fork and the migration map. The cake is a chart that explains itself by being eaten: each column is cut
+   down to the share it represents, and watching the forks take it there is how
+   the comparison lands.
+
+   Arriving at the finished state is not wrong, it is just mute. The bars read
+   as decoration until you have seen where they came from. */
 export default function CakeLayers() {
   const [done, setDone] = useState(0)
   const [cutting, setCutting] = useState(-1)
   const [progress, setProgress] = useState(0)
-  const [reduced, setReduced] = useState(false)
   const [runId, setRunId] = useState(0)
   const [hover, setHover] = useState(null)
   const timers = useRef([])
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => setReduced(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
-
-  useEffect(() => {
     timers.current.forEach(clearTimeout)
     timers.current = []
-    if (reduced) {
-      setDone(CAKE_LAYERS.length)
-      setCutting(-1)
-      setProgress(1)
-      return undefined
-    }
     setDone(0)
     setCutting(-1)
     setProgress(0)
@@ -138,7 +132,7 @@ export default function CakeLayers() {
       timers.current.forEach(clearTimeout)
       timers.current = []
     }
-  }, [reduced, runId])
+  }, [runId])
 
   const replay = useCallback(() => setRunId((n) => n + 1), [])
 

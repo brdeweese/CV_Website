@@ -110,10 +110,27 @@ export const metrics = [
 
 export const experience = [
   {
+    id: 'arden',
+    start: 2026,
+    startMonth: 11, // November 2026
+    end: null, // null = present
+    role: 'Lecturer, Foundation Year',
+    org: 'Arden University',
+    location: 'London, England',
+    discipline: 'data',
+    /* Deliberately short. This holds what she has given me and nothing
+       else; points go in when she has detail she wants published. The
+       bullet list is hidden while the array is empty. */
+    summary:
+      'Lecturing on the foundation year, and implementing an AI integration approach into education to support modern learning.',
+    points: [],
+  },
+  {
     id: 'gbs',
     start: 2025,
     startMonth: 2, // February 2025
-    end: null, // null = present
+    end: 2026,
+    endMonth: 11, // November 2026, the month the Arden role began
     role: 'Lecturer & Module Lead',
     org: 'Global Banking School',
     location: 'London, England',

@@ -19,6 +19,12 @@ const VB_W = 900
 const LABEL_W = 236
 const PLOT_X = LABEL_W + 26
 const PLOT_W = VB_W - PLOT_X - 16
+const PLOT_RIGHT = PLOT_X + PLOT_W
+/* Rough width of a character in the small label face, used only to decide
+   which side of the bar its date sits on. It does not have to be exact: being
+   a few pixels out flips the label early, which is harmless, where being
+   clipped at the edge of the chart is not. */
+const LABEL_CH = 7
 const HEADER_H = 34
 const ROW_H = 56
 const PAD_B = 16
@@ -53,6 +59,10 @@ export default function CareerTimeline() {
            prose list below. */
         rangeLabel: formatYears(e),
         exact: formatPeriod(e),
+        /* The newest role starts at the right-hand end of the chart, so its
+           date would otherwise run off the edge. Labels that would overflow
+           are hung from the right instead, ending where the plot ends. */
+        labelFromRight: x1 + formatYears(e).length * LABEL_CH > PLOT_RIGHT,
       }
     })
 
@@ -139,7 +149,12 @@ export default function CareerTimeline() {
               </text>
 
               {/* Direct label above the bar — no reliance on colour alone */}
-              <text className="tl-sub" x={r.x} y={r.rowTop + 18}>
+              <text
+                className="tl-sub"
+                x={r.labelFromRight ? PLOT_RIGHT : r.x}
+                textAnchor={r.labelFromRight ? 'end' : undefined}
+                y={r.rowTop + 18}
+              >
                 {r.rangeLabel}
               </text>
 

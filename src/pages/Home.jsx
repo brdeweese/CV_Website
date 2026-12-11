@@ -187,11 +187,13 @@ export default function Home() {
                       <DisciplineTag id={e.discipline} />
                     </div>
                     <p className="exp-summary">{e.summary}</p>
-                    <ul className="exp-points">
-                      {e.points.map((p, i) => (
-                        <li key={i}>{p}</li>
-                      ))}
-                    </ul>
+                    {e.points.length > 0 && (
+                      <ul className="exp-points">
+                        {e.points.map((p, i) => (
+                          <li key={i}>{p}</li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </article>
               ))}

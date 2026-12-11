@@ -119,12 +119,12 @@ export const experience = [
     location: 'London, England',
     discipline: 'data',
     summary:
-      'Lecturing on the foundation year, combining teaching with one-to-one personal academic coaching and an AI integration approach that is feeding into the new foundation year plan as the university moves towards a more AI and technology-led model of delivery.',
+      'Lecturing on the foundation year and acting as personal academic coach, having built and implemented the AI tools behind both, now being carried into the new foundation year plan as the university moves towards a more AI and technology-led model of delivery.',
     points: [
-      'Integrate AI simulation tools into foundation year teaching, including Word and Excel simulators and their activities, which take students through software tasks in a controlled environment and offer hints at the point of difficulty.',
-      'Contribute that classroom practice to the new foundation year plan, as the university moves towards a more AI and technology-led approach to delivery.',
+      'Built and implemented a set of AI simulation tools for foundation year teaching, including Word and Excel simulators and their activities, which take students through software tasks in a controlled environment and offer hints at the point of difficulty.',
+      'Carry that work into the new foundation year plan, as the university moves towards a more AI and technology-led approach to delivery across the programme.',
       'Act as personal academic coach to a group of students, working with them one to one to support their academic progress across the year.',
-      'Use a tool that sends personalised emails at scale, so individual contact reaches every student in the coaching group alongside the one-to-one sessions.',
+      'Built a tool that sends personalised emails at scale, so individual contact reaches every student in the coaching group alongside the one-to-one sessions.',
     ],
   },
   {

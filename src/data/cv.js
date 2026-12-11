@@ -170,6 +170,7 @@ export const experience = [
     orgNote: 'Fintech',
     location: 'London, England',
     discipline: 'data',
+    discipline2: 'economics',
     summary:
       'Translated marketing and customer data for senior stakeholders, and automated the reporting behind it.',
     points: [
@@ -187,6 +188,7 @@ export const experience = [
     org: 'Irish Research Council',
     location: 'Dublin, Ireland',
     discipline: 'economics',
+    discipline2: 'tourism',
     summary:
       'IRC-funded research into the resilience of the Irish tourism sector, producing a literature review and an original conceptual framework applicable to policy and industry.',
     points: [
@@ -216,16 +218,19 @@ export const experience = [
 ]
 
 /**
- * TODO (Brina): your CV gives the institutions and grades but not the years.
- * The MSc Data Science and Econometrics dates are taken from your dissertation
- * title page (2023–2024). The other two are blank rather than guessed, and the
- * UI omits whatever is empty.
+ * Both MSc dates come from Brina directly. The BSc is still blank rather than
+ * guessed, and the UI omits whatever is empty.
+ *
+ * Anything with a start appears on the career timeline alongside the roles, so
+ * adding dates to the BSc would put it there too.
  */
 export const education = [
   {
     id: 'msc-data',
     start: 2023,
+    startMonth: 9, // September 2023
     end: 2024,
+    endMonth: 9, // September 2024
     degree: 'MSc Data Science and Econometrics',
     org: 'Goldsmiths, University of London',
     discipline: 'data',
@@ -233,10 +238,15 @@ export const education = [
   },
   {
     id: 'msc-tourism',
-    start: null,
-    end: null,
+    start: 2019,
+    startMonth: 1, // January 2019
+    end: 2020,
+    endMonth: 2, // February 2020
     degree: 'MSc Tourism Management',
     org: 'Technological University Dublin, Ireland',
+    // Full name overruns the timeline's label column; the country still
+    // shows in the education list, which has the room for it.
+    timelineOrg: 'Technological University Dublin',
     discipline: 'tourism',
     note: 'Irish Research Council Scholar · Master’s Class Representative',
   },

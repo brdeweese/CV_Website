@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { disciplines, experience } from '../data/cv.js'
+import { disciplines, education, experience } from '../data/cv.js'
 import { formatPeriod, formatYears, periodPoints } from '../utils/period.js'
 
 /**
@@ -8,6 +8,13 @@ import { formatPeriod, formatYears, periodPoints } from '../utils/period.js'
  * Form choice: the data's job is duration and overlap over time, which is a
  * span/Gantt form, not a magnitude comparison. Nothing here is estimated; every
  * bar is drawn straight from the start/end years in cv.js.
+ *
+ * Degrees sit on the same axis as the roles, because the gaps between jobs are
+ * mostly study and a chart of roles alone implies they were empty. A degree is
+ * drawn outlined rather than filled so the two never read as the same thing,
+ * and its row says "MSc ..." in full, so the distinction does not rest on the
+ * outline alone. Only an entry that HAS a start appears, so an undated one is
+ * left out rather than drawn at a guessed position.
  *
  * Accessibility: the same information appears immediately below as a text list
  * with explicit date ranges, which serves as the table view. Each bar also
@@ -35,7 +42,14 @@ export default function CareerTimeline() {
     const now = new Date()
     const nowYear = now.getFullYear() + now.getMonth() / 12
 
-    const points = experience.map((e) => periodPoints(e, nowYear))
+    const items = [
+      ...experience,
+      ...education
+        .filter((d) => d.start != null)
+        .map((d) => ({ ...d, role: d.degree, study: true })),
+    ].sort((a, b) => periodPoints(b, nowYear).start - periodPoints(a, nowYear).start)
+
+    const points = items.map((e) => periodPoints(e, nowYear))
     const starts = points.map((p) => p.start)
     const ends = points.map((p) => p.end)
 
@@ -46,7 +60,7 @@ export default function CareerTimeline() {
 
     const scale = (year) => PLOT_X + ((year - min) / (max - min)) * PLOT_W
 
-    const built = experience.map((e, i) => {
+    const built = items.map((e, i) => {
       const x1 = scale(points[i].start)
       const x2 = scale(points[i].end)
       return {
@@ -77,7 +91,7 @@ export default function CareerTimeline() {
       maxYear: max,
       ticks: tickList,
       nowPos: scale(nowYear),
-      height: HEADER_H + experience.length * ROW_H + PAD_B,
+      height: HEADER_H + items.length * ROW_H + PAD_B,
     }
   }, [])
 
@@ -98,13 +112,14 @@ export default function CareerTimeline() {
   return (
     <figure className="tl reveal">
       <div className="tl-head">
-        <figcaption className="tl-title">Roles over time</figcaption>
+        <figcaption className="tl-title">Roles and study over time</figcaption>
         <div className="tl-legend">
           {Object.values(disciplines).map((d) => (
             <span key={d.id} className="tag-disc" data-discipline={d.id}>
               {d.label}
             </span>
           ))}
+          <span className="tag-disc tag-disc--study">Degree (outlined)</span>
         </div>
       </div>
 
@@ -113,7 +128,7 @@ export default function CareerTimeline() {
           className="tl-svg"
           viewBox={`0 0 ${VB_W} ${height}`}
           role="img"
-          aria-label={`Timeline of ${rows.length} roles from ${minYear} to the present. The same dates are listed as text below.`}
+          aria-label={`Timeline of ${rows.length} roles and degrees from ${minYear} to the present. The same dates are listed as text below.`}
         >
           {/* Year gridlines and ticks */}
           {ticks.map((t) => (
@@ -183,7 +198,7 @@ export default function CareerTimeline() {
                 {r.role}
               </text>
               <text className="tl-sub" x="0" y={r.rowTop + 42}>
-                {r.org.toUpperCase()}
+                {(r.timelineOrg || r.org).toUpperCase()}
               </text>
 
               {/* Direct label above the bar — no reliance on colour alone */}
@@ -197,7 +212,7 @@ export default function CareerTimeline() {
               </text>
 
               <rect
-                className="tl-bar"
+                className={`tl-bar${r.study ? ' tl-bar--study' : ''}`}
                 x={r.x}
                 y={r.rowTop + 24}
                 width={r.width}

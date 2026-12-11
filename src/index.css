@@ -917,6 +917,20 @@ button {
   transition: opacity 0.18s ease;
   cursor: default;
 }
+
+/* A degree is outlined, not filled, so study never reads as employment.
+   The row is also labelled "MSc ...", so the outline is reinforcement. */
+.tl-bar--study {
+  fill-opacity: 0.18;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.tag-disc--study::before {
+  background: transparent;
+  border: 1.5px solid var(--ink-3);
+  width: 9px;
+  height: 9px;
+}
 .tl-row:hover .tl-bar {
   opacity: 1;
 }

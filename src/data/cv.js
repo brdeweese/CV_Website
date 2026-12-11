@@ -24,7 +24,7 @@ export const profile = {
   role: 'Lecturer & Module Lead',
   location: 'London, England',
   email: 'Brina.DeWeese@gmail.com',
-  linkedin: 'https://linkedin.com/in/brina-deweese',
+  linkedin: 'https://www.linkedin.com/in/brina-deweese-data-science-economics/',
   github: '',
 
   /**

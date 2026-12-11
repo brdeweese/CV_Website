@@ -14,7 +14,8 @@ import { formatPeriod, formatYears, periodPoints } from '../utils/period.js'
  * drawn outlined rather than filled so the two never read as the same thing,
  * and its row says "MSc ..." in full, so the distinction does not rest on the
  * outline alone. Only an entry that HAS a start appears, so an undated one is
- * left out rather than drawn at a guessed position.
+ * left out rather than drawn at a guessed position, as is one marked
+ * hideFromTimeline.
  *
  * Accessibility: the same information appears immediately below as a text list
  * with explicit date ranges, which serves as the table view. Each bar also
@@ -45,7 +46,7 @@ export default function CareerTimeline() {
     const items = [
       ...experience,
       ...education
-        .filter((d) => d.start != null)
+        .filter((d) => d.start != null && !d.hideFromTimeline)
         .map((d) => ({ ...d, role: d.degree, study: true })),
     ].sort((a, b) => periodPoints(b, nowYear).start - periodPoints(a, nowYear).start)
 

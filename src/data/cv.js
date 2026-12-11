@@ -221,8 +221,8 @@ export const experience = [
  * Both MSc dates come from Brina directly. The BSc is still blank rather than
  * guessed, and the UI omits whatever is empty.
  *
- * Anything with a start appears on the career timeline alongside the roles, so
- * adding dates to the BSc would put it there too.
+ * An entry appears on the career timeline when it has a start and is not
+ * marked hideFromTimeline, so adding dates to the BSc would put it there too.
  */
 export const education = [
   {
@@ -238,6 +238,9 @@ export const education = [
   },
   {
     id: 'msc-tourism',
+    // Kept out of the career timeline: it sits two years before everything
+    // else and stretched the axis for one bar. The dates still show here.
+    hideFromTimeline: true,
     start: 2019,
     startMonth: 1, // January 2019
     end: 2020,

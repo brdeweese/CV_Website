@@ -46,9 +46,10 @@ export const profile = {
 }
 
 /**
- * The three disciplines double as the site's categorical colour system.
- * Colours come from a CVD-validated three-slot palette (validated all-pairs in
- * both light and dark mode). They are ALWAYS paired with a visible text label —
+ * The four disciplines double as the site's categorical colour system.
+ * Colours come from a CVD-validated four-slot palette (validated all-pairs in
+ * both light and dark mode). The fourth hue was chosen so that it never
+ * becomes the closest pair: the limiting pair is the same one as before. They are ALWAYS paired with a visible text label —
  * tourism sits below 3:1 on the light surface, so colour never carries meaning
  * alone.
  */
@@ -67,12 +68,19 @@ export const disciplines = {
     blurb:
       'Data science covers collecting, cleaning, modelling, and presenting data. I work mainly in Python, R, and SQL, using regression, time series, and machine learning methods. I visualise in seaborn and matplotlib, and build reporting in Power BI, Excel, Quarto, and HTML data dashboards.',
   },
+  teaching: {
+    id: 'teaching',
+    label: 'Teaching & Technology',
+    short: 'TEACH',
+    blurb:
+      'Teaching covers lecturing, module leadership, and the technology I build to support it. I lecture on the foundation year at Arden University, where I built and implemented the AI simulators used in my teaching. I previously led a foundation year capstone module across five campuses and delivered training for fellow lecturers on using gamification and AI tools in the classroom.',
+  },
   tourism: {
     id: 'tourism',
-    label: 'Tourism & Teaching',
+    label: 'Tourism & Research',
     short: 'TOUR',
     blurb:
-      'Tourism management covers destination planning, industry structure, and the economic and social impacts of visitors. I hold an MSc in Tourism Management and completed Irish Research Council funded research on resilience in the tourism sector. I now lecture in the subject and lead a foundation year capstone module across five campuses.',
+      'Tourism management covers destination planning, industry structure, and the economic and social impacts of visitors. I hold an MSc in Tourism Management and completed Irish Research Council funded research on resilience in the tourism sector.',
   },
 }
 
@@ -83,14 +91,14 @@ export const metrics = [
     suffix: '+',
     label: 'Students per delivery cycle',
     detail: 'The foundation year capstone module I lead, across all five campuses.',
-    discipline: 'tourism',
+    discipline: 'teaching',
   },
   {
     value: 5,
     label: 'Campuses coordinated',
     detail:
       'Delivery readiness, assessment design, reporting cycles, and cross-campus logistics, kept aligned to agreed timelines.',
-    discipline: 'tourism',
+    discipline: 'teaching',
   },
   {
     value: 15,
@@ -117,8 +125,7 @@ export const experience = [
     role: 'Lecturer, Foundation Year',
     org: 'Arden University',
     location: 'London, England',
-    discipline: 'data',
-    disciplineLabel: 'Teaching & Technology',
+    discipline: 'teaching',
     summary:
       'Lecturing on the foundation year and acting as personal academic coach, having built and implemented the AI tools behind both, now being carried into the new foundation year plan as the university moves towards a more AI and technology-led model of delivery.',
     points: [
@@ -137,7 +144,7 @@ export const experience = [
     role: 'Lecturer & Module Lead',
     org: 'Global Banking School',
     location: 'London, England',
-    discipline: 'tourism',
+    discipline: 'teaching',
     summary:
       'Module Lead across the Accounting and Financial Management and Business and Tourism Management programmes, leading delivery of a foundation year capstone across five campuses for a teaching team of 12 to 15 and more than 800 students each cycle.',
     points: [
@@ -329,7 +336,7 @@ export const skills = [
   },
   {
     group: 'Programme & Delivery',
-    discipline: 'tourism',
+    discipline: 'teaching',
     items: [
       'Multi-site coordination',
       'Team leadership',
@@ -342,7 +349,7 @@ export const skills = [
   },
   {
     group: 'Stakeholder & Communication',
-    discipline: 'tourism',
+    discipline: 'teaching',
     items: [
       'Academic & operational liaison',
       'Client-facing communication',
@@ -718,7 +725,7 @@ export const projects = [
     title: 'Technology in the Classroom',
     subtitle:
       'Teaching staff to use AI and digital tools, and the classroom games that put them into practice',
-    discipline: 'tourism',
+    discipline: 'teaching',
     year: '2025',
     kind: 'Curriculum design',
     summary:

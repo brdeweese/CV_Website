@@ -3,9 +3,11 @@
    Design language: research journal. Editorial serif display type, monospace
    metadata, hairline rules, graph-paper motifs.
 
-   Colour: the three disciplines (economics / data science / tourism) are a
-   three-slot categorical palette, validated all-pairs for colour-vision
-   deficiency in both light and dark mode. Light-mode tourism sits below 3:1
+   Colour: the four disciplines (economics / data science / teaching /
+   tourism) are a four-slot categorical palette, validated all-pairs for
+   colour-vision deficiency in both light and dark mode. The fourth hue was
+   picked so it never becomes the closest pair; the limiting pair is still
+   economics/tourism under tritanopia. Light-mode tourism sits below 3:1
    against the surface, so a discipline colour is NEVER the only carrier of
    meaning — it always ships beside a visible text label.
    ========================================================================== */
@@ -29,6 +31,7 @@
   --economics: #2a78d6;
   --data: #eb6834;
   --tourism: #1baf7a;
+  --teaching: #7d5fa8;
 
   /* Chart series. Same validated hues as the disciplines, but named separately
      so a colour inside a chart carries only the meaning its own legend gives
@@ -143,6 +146,7 @@
     --economics: #3987e5;
     --data: #d95926;
     --tourism: #199e70;
+    --teaching: #9d82c4;
     --game-rail: #7b766f;
     --game-trolley: #d9646b;
     --game-person: #b6bcc8;
@@ -269,6 +273,7 @@
   --economics: #3987e5;
   --data: #d95926;
   --tourism: #199e70;
+  --teaching: #9d82c4;
   --series-1: #3987e5;
   --series-2: #d95926;
   --div-pos: #3987e5;
@@ -301,6 +306,9 @@
 }
 [data-discipline='data'] {
   --accent: var(--data);
+}
+[data-discipline='teaching'] {
+  --accent: var(--teaching);
 }
 [data-discipline='tourism'] {
   --accent: var(--tourism);

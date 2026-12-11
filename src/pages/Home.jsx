@@ -184,7 +184,7 @@ export default function Home() {
                       <span className="exp-org-name">{e.org}</span>
                       {e.orgNote && <span className="exp-loc">{e.orgNote}</span>}
                       <span className="exp-loc">{e.location}</span>
-                      <DisciplineTag id={e.discipline} label={e.disciplineLabel} />
+                      <DisciplineTag id={e.discipline} />
                     </div>
                     <p className="exp-summary">{e.summary}</p>
                     {e.points.length > 0 && (

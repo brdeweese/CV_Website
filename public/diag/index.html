@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Browser check</title>
+<style>
+  :root { --ink:#1a1a1a; --ink2:#5a5a5a; --rule:#e2e2e2; --ok:#1f7a4d; --bad:#a8321f; --warn:#8a6b14; }
+  * { box-sizing:border-box }
+  body { margin:0; padding:clamp(1rem,4vw,2.5rem); color:var(--ink);
+         font:16px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif; background:#fbfbfa }
+  h1 { font-size:clamp(1.3rem,4vw,1.8rem); margin:0 0 .25rem }
+  p.sub { margin:0 0 1.5rem; color:var(--ink2) }
+  #verdict { border:2px solid var(--rule); padding:1rem 1.15rem; margin:0 0 1.5rem;
+             font-size:1.05rem; background:#fff }
+  #verdict b { display:block; margin-bottom:.35rem; font-size:1.15rem }
+  table { border-collapse:collapse; width:100%; max-width:760px; background:#fff;
+          border:1px solid var(--rule) }
+  td { border-top:1px solid var(--rule); padding:.55rem .75rem; vertical-align:top }
+  td:first-child { color:var(--ink2); width:40%; white-space:nowrap }
+  td:last-child { font-family:ui-monospace,"Cascadia Mono",Consolas,monospace; word-break:break-all }
+  tr:first-child td { border-top:0 }
+  .ok { color:var(--ok); font-weight:700 }
+  .bad { color:var(--bad); font-weight:700 }
+  .warn { color:var(--warn); font-weight:700 }
+  button { font:inherit; padding:.6rem 1rem; border:1px solid var(--ink); background:#fff;
+           cursor:pointer; margin-top:1.25rem }
+  button:hover { background:#f0f0ef }
+  #raw { width:100%; max-width:760px; height:150px; margin-top:.75rem; font-family:ui-monospace,monospace;
+         font-size:12px; padding:.5rem; border:1px solid var(--rule) }
+  /* A plain CSS animation, the same kind the spinning spheres use. If this one
+     is not advancing, neither are they, whatever the page's JavaScript says. */
+  #spin { width:34px; height:34px; border-radius:50%; background:#4a7fc1;
+          animation: spin 3s linear infinite; margin-top:.5rem }
+  @keyframes spin { from { transform: rotate(0deg) translateX(14px) }
+                      to { transform: rotate(360deg) translateX(14px) } }
+</style>
+</head>
+<body>
+<h1>Browser check</h1>
+<p class="sub">This page is not part of the CV. It measures what this browser is willing to do, so an animation that will not run can be told apart from one that is broken.</p>
+
+<div id="verdict">Measuring, about three seconds.</div>
+
+<table id="out"></table>
+
+<div id="spin" title="a plain CSS animation"></div>
+
+<button id="copy">Copy the results</button>
+<textarea id="raw" readonly></textarea>
+
+<script>
+(async function () {
+  const rows = []
+  const add = (k, v, cls) => rows.push([k, v, cls || ''])
+
+  /* 1. Does the browser serve animation frames, and how many. */
+  let frames = 0
+  const t0 = performance.now()
+  const tick = () => { frames++; if (performance.now() - t0 < 2000) requestAnimationFrame(tick) }
+  requestAnimationFrame(tick)
+
+  /* 2. Is a plain CSS animation advancing on its own. This is the one that
+        matters for the spheres: they are CSS, not JavaScript. */
+  const spin = document.getElementById('spin')
+  const cssAt = () => getComputedStyle(spin).transform
+  const css1 = cssAt()
+
+  await new Promise(r => setTimeout(r, 2100))
+
+  const fps = Math.round((frames / 2) * 10) / 10
+  const css2 = cssAt()
+  const cssMoving = css1 !== css2
+
+  /* 3. Is the page being drawn by the graphics card or in software. */
+  let gpu = 'could not ask'
+  try {
+    const gl = document.createElement('canvas').getContext('webgl')
+    const dbg = gl && gl.getExtension('WEBGL_debug_renderer_info')
+    gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : (gl ? 'name withheld' : 'no webgl')
+  } catch (e) { gpu = 'blocked' }
+  const software = /swiftshader|software|llvmpipe|basic render/i.test(gpu)
+
+  /* 4. Has the visitor, or their IT department, asked for less movement. */
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  /* 5. How wide the page thinks it is. Under 860 the spheres leave the space
+        beside the name and move down the page, which reads as them vanishing. */
+  const narrow = innerWidth < 860
+
+  /* 6. Which build of the site this browser is actually being served, so a
+        stale cache can be ruled out. */
+  let bundle = 'not checked'
+  try {
+    const html = await fetch('../index.html', { cache: 'reload' }).then(r => r.text())
+    bundle = (html.match(/assets\/index-[A-Za-z0-9_-]+\.js/) || ['could not tell'])[0]
+  } catch (e) { bundle = 'could not fetch' }
+
+  add('Animation frames per second', fps, fps >= 30 ? 'ok' : (fps >= 10 ? 'warn' : 'bad'))
+  add('CSS animation advancing', cssMoving ? 'yes' : 'no', cssMoving ? 'ok' : 'bad')
+  add('Graphics', gpu, software ? 'bad' : 'ok')
+  add('Reduced motion requested', reduced ? 'yes' : 'no', reduced ? 'bad' : 'ok')
+  add('Page width in CSS pixels', innerWidth + (narrow ? '  (under the 860 breakpoint)' : ''), narrow ? 'warn' : 'ok')
+  add('Device pixel ratio', devicePixelRatio)
+  add('Window width in device pixels', outerWidth)
+  add('Build being served', bundle)
+  add('Browser', (navigator.userAgent.match(/(Chrome|Edg|Firefox|Version)\/[\d.]+/g) || []).join('  '))
+  add('Screen', screen.width + ' x ' + screen.height)
+
+  document.getElementById('out').innerHTML = rows
+    .map(([k, v, c]) => '<tr><td>' + k + '</td><td class="' + c + '">' + String(v) + '</td></tr>')
+    .join('')
+
+  /* Say what it means, so the answer does not depend on reading the table. */
+  let verdict
+  if (reduced) {
+    verdict = '<b>Reduced motion is switched on.</b>The site is deliberately holding still because this computer asked it to. In Windows: Settings, Accessibility, Visual effects, Animation effects. On a managed laptop your IT department may have set this, in which case it is theirs to change.'
+  } else if (!cssMoving && fps < 10) {
+    verdict = '<b>This browser is barely drawing anything.</b>' + (software
+      ? 'It is rendering in software rather than on the graphics card, which is the usual cause and is usually an IT policy. See chrome://gpu.'
+      : 'Frames are not arriving even though the graphics card is in use. Worth checking Energy Saver at chrome://settings/performance.')
+  } else if (software) {
+    verdict = '<b>Graphics acceleration is off.</b>The page is being drawn in software. Animations will be slow or stuttery even though nothing is broken. This is usually set centrally by IT. See chrome://gpu.'
+  } else if (narrow) {
+    verdict = '<b>Everything is running, but the window is narrow.</b>Under 860 CSS pixels the spheres leave the space beside the name and move further down the page, so they look as though they have gone. Press Ctrl and 0 to reset the zoom, or widen the window.'
+  } else if (fps < 30) {
+    verdict = '<b>Animations are running, but at ' + fps + ' frames a second.</b>Low enough to look like juddering or standing still. Check Energy Saver at chrome://settings/performance, and whether the laptop is on battery.'
+  } else {
+    verdict = '<b>This browser is fine.</b>Frames are arriving, a CSS animation is advancing, the graphics card is in use and nothing has asked for less motion. Whatever is wrong is not this browser refusing to animate.'
+  }
+  document.getElementById('verdict').innerHTML = verdict
+
+  const raw = rows.map(([k, v]) => k + ': ' + v).join('\n')
+  document.getElementById('raw').value = raw
+  document.getElementById('copy').onclick = () => {
+    const box = document.getElementById('raw')
+    box.select()
+    try { document.execCommand('copy') } catch (e) {}
+    document.getElementById('copy').textContent = 'Copied'
+  }
+})()
+</script>
+</body>
+</html>

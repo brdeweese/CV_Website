@@ -159,8 +159,22 @@ const mix = (a, b, t) => {
   )
 }
 
+/* THE ONE VISUAL THAT RUNS WHATEVER THE VISITOR HAS ASKED FOR.
+
+   Everywhere else on the site, prefers-reduced-motion is honoured: the charts
+   arrive drawn, the spheres hold still, the migration map opens paused. This
+   one is a deliberate exception, chosen by the site's owner.
+
+   The reason it is defensible is that the flight is not decoration here, it is
+   the argument. The two definitions of resilience differ only in where they go
+   after the adversity, so the plane going back where it came from and the
+   plane carrying on to somewhere new is the whole point being made. A still
+   frame of it shows two planes already parked and says nothing.
+
+   It is also, as motion goes, about as mild as it gets: one small aircraft
+   tracing a line over ten seconds, in a box, with no flashing, no parallax and
+   no full-screen movement. */
 export default function ResilienceFork() {
-  const [reduced, setReduced] = useState(false)
   const [runId, setRunId] = useState(0)
   const [focus, setFocus] = useState(null)
 
@@ -183,14 +197,6 @@ export default function ResilienceFork() {
   const readColorsRef = useRef(null)
   const frameRef = useRef(null)
   const lastTRef = useRef(0)
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => setReduced(mq.matches)
-    sync()
-    mq.addEventListener('change', sync)
-    return () => mq.removeEventListener('change', sync)
-  }, [])
 
   useEffect(() => {
     const orbit = orbitRef.current
@@ -371,11 +377,6 @@ export default function ResilienceFork() {
 
     frameRef.current = frame
 
-    if (reduced) {
-      frame(1)
-      return undefined
-    }
-
     let settled = false
     const t0 = performance.now()
     const finish = () => {
@@ -399,7 +400,7 @@ export default function ResilienceFork() {
       stop()
       clearTimeout(failsafe)
     }
-  }, [reduced, runId])
+  }, [runId])
 
   useEffect(() => {
     const repaint = () => {

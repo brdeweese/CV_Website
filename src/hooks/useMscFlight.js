@@ -35,10 +35,6 @@ export function useMscFlight() {
     const probe = baselineRef.current
     if (!host || !badge || !from || !via || !to || !probe) return undefined
 
-    const reduced =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
     let stopFrame = () => {}
     let settle = 0
     let flight = null
@@ -100,13 +96,13 @@ export function useMscFlight() {
 
       const rest = `translate(${c.x}px, ${c.y}px)`
 
-      if (!animate || reduced || typeof badge.animate !== 'function') {
+      if (!animate || typeof badge.animate !== 'function') {
         badge.style.transform = rest
         // Only reveal here if the flight has already happened (or was never
         // going to). Revealing during the pre-flight measuring pass is what
         // made the badge appear at its destination and never bounce, because
         // it also marked the flight as done.
-        if (hasFlown.current || reduced || typeof badge.animate !== 'function') {
+        if (hasFlown.current || typeof badge.animate !== 'function') {
           badge.classList.add('is-ready')
           hasFlown.current = true
         }

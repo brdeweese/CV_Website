@@ -1504,6 +1504,31 @@ button {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* THE HERO IS A DELIBERATE EXCEPTION, like the five project visuals.
+
+     The spheres keep turning and the figure keeps drifting whatever the
+     visitor's motion setting says, so they have to be let out of the blanket
+     rule above, which would otherwise collapse them to a hundredth of a
+     millisecond and leave them frozen mid-pose. Beating !important takes
+     !important, so the durations are restated rather than reverted. These
+     animations also carry layout in their keyframes, the centring offset and
+     the group's tilt, which is why freezing them does not merely still the
+     hero, it breaks it.
+
+     The badge's fade is here for the same reason: the drop itself is driven
+     by the Web Animations API, which this rule does not reach, so without
+     this the badge would land softly and appear in a hard cut. */
+  .hero-figure {
+    animation-duration: 12s !important;
+  }
+  .orbit,
+  .orb-label {
+    animation-duration: 46s !important;
+  }
+  .hero-msc {
+    transition-duration: 0.2s !important;
+  }
 }
 
 /* --- Project visuals ------------------------------------------------------ */
@@ -2166,41 +2191,6 @@ button {
   }
   50% {
     transform: translateY(-12px);
-  }
-}
-
-/* The motion goes, but the composition has to stay.
-
-   Both animations carry part of the layout in their keyframes rather than in a
-   rule of their own. The drift supplies the translateY(-48%) that centres the
-   absolutely positioned figure, and the spin supplies the rotateX(18deg) that
-   tilts the group and gives the spheres their depth and their overlaps.
-
-   Removing the animations alone therefore did two visible things: the figure
-   dropped about sixty pixels past the bottom of the hero, and the spheres
-   flattened into a plain Venn diagram face-on. The resting pose is restated
-   here so a visitor who has asked for less movement still gets the composition
-   as drawn, simply holding still. */
-@media (prefers-reduced-motion: reduce) {
-  .orbit,
-  .orb-label,
-  .hero-figure {
-    animation: none;
-  }
-  .orbit {
-    transform: rotateX(18deg) rotateZ(0deg);
-  }
-  .hero-figure {
-    transform: translateY(-48%);
-  }
-}
-
-/* In the phone layout the figure sits in normal flow, where that centring
-   offset would yank it up over the buttons. This follows the rule above, so it
-   wins. */
-@media (prefers-reduced-motion: reduce) and (max-width: 860px) {
-  .hero-figure {
-    transform: none;
   }
 }
 

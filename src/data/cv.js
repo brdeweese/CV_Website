@@ -118,12 +118,14 @@ export const experience = [
     org: 'Arden University',
     location: 'London, England',
     discipline: 'data',
-    /* Deliberately short. This holds what she has given me and nothing
-       else; points go in when she has detail she wants published. The
-       bullet list is hidden while the array is empty. */
     summary:
-      'Lecturing on the foundation year, and implementing an AI integration approach into education to support modern learning.',
-    points: [],
+      'Lecturing on the foundation year, combining teaching with one-to-one personal academic coaching and an AI integration approach that is feeding into the new foundation year plan as the university moves towards a more AI and technology-led model of delivery.',
+    points: [
+      'Integrate AI simulation tools into foundation year teaching, including Word and Excel simulators and their activities, which take students through software tasks in a controlled environment and offer hints at the point of difficulty.',
+      'Contribute that classroom practice to the new foundation year plan, as the university moves towards a more AI and technology-led approach to delivery.',
+      'Act as personal academic coach to a group of students, working with them one to one to support their academic progress across the year.',
+      'Use a tool that sends personalised emails at scale, so individual contact reaches every student in the coaching group alongside the one-to-one sessions.',
+    ],
   },
   {
     id: 'gbs',

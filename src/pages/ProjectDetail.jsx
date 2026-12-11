@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { visibleProjects } from '../data/cv.js'
+import { profile, visibleProjects } from '../data/cv.js'
 import DisciplineTag from '../components/DisciplineTag.jsx'
 import NotFound from './NotFound.jsx'
 
@@ -106,7 +106,7 @@ export default function ProjectDetail() {
   useEffect(() => {
     if (project) document.title = `${project.title} — Brina DeWeese`
     return () => {
-      document.title = 'Brina DeWeese — Lecturer & Module Lead'
+      document.title = `Brina DeWeese — ${profile.role}`
     }
   }, [project])
 

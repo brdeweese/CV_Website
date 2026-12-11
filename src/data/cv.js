@@ -39,7 +39,7 @@ export const profile = {
   // because individual words inside it are highlighted, which needs markup.
 
   intro: [
-    'I am a Lecturer and Module Lead with Master’s degrees in Data Science and Econometrics and in Tourism Management. I lead the delivery of a foundation year capstone module across five campuses, coordinating a teaching team of 12 to 15 lecturers for more than 800 students each cycle.',
+    'I am a Lecturer on the foundation year at Arden University, with Master’s degrees in Data Science and Econometrics and in Tourism Management. I previously led the delivery of a foundation year capstone module across five campuses, coordinating a teaching team of 12 to 15 lecturers for more than 800 students each cycle.',
     'My background is in economics, econometrics, and applied data science. I am particularly interested in doughnut economics and its practical, quantitative application to managing a tourism destination.',
     'I enjoy solving puzzles using research, data, and applied theory, and I enjoy a well-constructed dashboard that showcases data in a meaningful and impactful way. A well-made graph can tell a story.',
   ],

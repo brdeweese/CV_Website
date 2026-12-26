@@ -33,7 +33,7 @@ export const profile = {
    * the email, the city, and the two profile links. Empty would hide the
    * download buttons rather than render a dead one.
    */
-  cvUrl: `${FILES}brina-deweese-cv-2026.pdf`,
+  cvUrl: `${FILES}brina-deweese-cv-2027.pdf`,
 
   // NOTE: the big hero sentence is NOT here. It lives in src/pages/Home.jsx
   // because individual words inside it are highlighted, which needs markup.

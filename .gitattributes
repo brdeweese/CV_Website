@@ -1,0 +1,4 @@
+# GitHub Pages reads this file verbatim to set the custom domain, and the
+# build copies it straight into dist. Keep it LF so no stray carriage return
+# ends up in the hostname on a Windows checkout.
+public/CNAME text eol=lf

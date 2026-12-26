@@ -1,11 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// `base` must match the GitHub Pages repo name so built asset URLs resolve at
-// https://brdeweese.github.io/CV_Website/. If a custom domain is added later,
-// change this to '/' and update the router basename follows automatically
-// (it reads import.meta.env.BASE_URL).
+// The site is served from the root of brdeweese.com (see public/CNAME), so
+// built asset URLs resolve at https://brdeweese.com/. It was '/CV_Website/'
+// while the site lived at brdeweese.github.io/CV_Website/, which is why every
+// in-app path is built from import.meta.env.BASE_URL rather than written out:
+// the router basename and the /labs and /files links all follow this one line.
+// scripts/check-labs.mjs keeps its own copy of it.
 export default defineConfig({
   plugins: [react()],
-  base: '/CV_Website/',
+  base: '/',
 })

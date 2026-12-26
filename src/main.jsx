@@ -9,7 +9,7 @@ import './index.css'
 // fully visible page instead of a blank one.
 document.documentElement.classList.add('js')
 
-// BASE_URL is '/' in dev and '/CV_Website/' in the GitHub Pages build, so the
+// BASE_URL is '/' in dev and in the build now the site has its own domain, so the
 // router basename tracks vite.config.js automatically.
 createRoot(document.getElementById('root')).render(
   <StrictMode>

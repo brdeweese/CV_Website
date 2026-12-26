@@ -19,7 +19,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const DIST = 'dist'
-const BASE = '/CV_Website/'
+const BASE = '/' // tracks `base` in vite.config.js
 
 /* Addresses that have been sent to someone and can never move. The redirect is
    on the list because an earlier version of the activity was published there. */

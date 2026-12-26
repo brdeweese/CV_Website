@@ -865,6 +865,77 @@ export const curriculum = [
   },
 ]
 
+/**
+ * The AI tools, kept apart from the classroom activities further down: these
+ * are things built rather than things taught with.
+ *
+ * All five open. Four ship with this site under /labs/; the Word one lives in
+ * a separate repository of Arden activities and is therefore an external link,
+ * which is why it carries `external`.
+ *
+ * The four local ones are Brina's own single-file pages, published unmodified.
+ * Each was checked for real student data before publishing and carries none:
+ * they are empty shells that read a file the reader supplies, and none of them
+ * references anything off the page. They are large (7 MB together) because each
+ * bundles its own spreadsheet, PDF, and PowerPoint libraries so it can work
+ * with no network at all.
+ *
+ * The coaching tool is a single self-contained page Brina built, published
+ * here as a lab. It is 3.3 MB because it bundles SheetJS so it can read
+ * spreadsheets with no network at all; its own content security policy blocks
+ * every outbound request, which is what makes it safe to put on a public site.
+ * It was checked for real student data before publishing and carries none: the
+ * sample addresses are at example.ac.uk and the ID numbers are zero padding.
+ */
+export const aiProjects = [
+  {
+    title: 'Introduction to Excel',
+    discipline: 'teaching',
+    discipline2: 'data',
+    href: `${import.meta.env.BASE_URL}labs/introduction-to-excel/`,
+    cta: 'Open the activity',
+    description:
+      'An interactive activity guiding students through Excel in a simplified environment built to look like the real thing. They find cells, sort star ratings, use AVERAGE and COUNTIF, and build a chart from ten customer reviews.',
+  },
+  {
+    title: 'Word for Your Assessment',
+    discipline: 'teaching',
+    discipline2: 'data',
+    href: 'https://brdeweese.github.io/arden-activities/word-activity/',
+    external: true,
+    cta: 'Open the activity',
+    description:
+      'An interactive activity for students writing a report or portfolio. They work inside mock-ups of Word for the web and desktop Word, using the ribbon buttons, menus, and dialogs to repair one badly formatted portfolio across ten missions: heading styles, a table of contents, line spacing, page numbers, page breaks, sorting references, and a word count. Hints point at the right button when a student is stuck.',
+  },
+  {
+    title: 'PAC Mail Merge',
+    discipline: 'teaching',
+    discipline2: 'data',
+    href: `${import.meta.env.BASE_URL}labs/pac-mail-merge/`,
+    cta: 'Open the tool',
+    description:
+      'The tool behind personal academic coaching. It merges a student list into personalised emails from reusable templates, reads Student360 reports to flag students at risk, and logs each contact, its type, date, length, purpose, and notes, straight to the tracking sheet. It runs entirely in the browser with network access blocked, so nothing typed into it leaves the machine.',
+  },
+  {
+    title: 'Module Recap Data Slides',
+    discipline: 'data',
+    discipline2: 'teaching',
+    href: `${import.meta.env.BASE_URL}labs/module-recap-slides/`,
+    cta: 'Open the tool',
+    description:
+      'Takes the completion report export and builds the slides a module recap meeting runs on: how the module did on average, who has not submitted anything by group, where students fall away, and how the campuses compare. Downloads as PowerPoint, or prints to PDF.',
+  },
+  {
+    title: 'Completion Reports in One',
+    discipline: 'data',
+    discipline2: 'teaching',
+    href: `${import.meta.env.BASE_URL}labs/completion-reports/`,
+    cta: 'Open the tool',
+    description:
+      'Turns a Moodle grade export into the completion reporting a module needs in one place, covering formative, summative, lecturer, and attendance, with the attendance rule stated on the page. Downloads as PDF or Excel.',
+  },
+]
+
 export const teaching = [
   {
     title: 'Introduction to Excel',
@@ -917,7 +988,8 @@ export const sections = [
   { id: 'about', label: 'About', number: '01' },
   { id: 'work', label: 'Experience', number: '02' },
   { id: 'projects', label: 'Projects', number: '03' },
-  { id: 'teaching', label: 'Teaching', number: '04' },
-  { id: 'background', label: 'Background', number: '05' },
-  { id: 'contact', label: 'Contact', number: '06' },
+  { id: 'ai-projects', label: 'AI Projects', number: '04' },
+  { id: 'teaching', label: 'Teaching', number: '05' },
+  { id: 'background', label: 'Background', number: '06' },
+  { id: 'contact', label: 'Contact', number: '07' },
 ]

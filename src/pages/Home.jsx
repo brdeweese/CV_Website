@@ -12,6 +12,7 @@ import {
   profile,
   sections,
   skills,
+  aiProjects,
   teaching,
   visibleProjects,
 } from '../data/cv.js'
@@ -260,7 +261,62 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- 04 Teaching ---------- */}
+        {/* ---------- 04 AI Projects ---------- */}
+        <section className="section" id="ai-projects">
+          <div className="wrap">
+            <SectionHead id="ai-projects" />
+            <p className="lede" style={{ marginBottom: 'clamp(2rem, 4vw, 3rem)' }}>
+              Tools I built and use in my own teaching and coaching. All five open as
+              working pages you can try.
+            </p>
+            <div className="teach-grid">
+              {aiProjects.map((a) => {
+                const body = (
+                  <>
+                    <DisciplineTag id={a.discipline} id2={a.discipline2} />
+                    <h3 className="teach-title">{a.title}</h3>
+                    <p>{a.description}</p>
+                    {a.cta && (
+                      <span className="teach-go">
+                        {a.cta} <span aria-hidden="true">→</span>
+                      </span>
+                    )}
+                  </>
+                )
+                const cls = 'teach-card teach-card--link reveal'
+                if (a.to) {
+                  return (
+                    <Link className={cls} to={a.to} key={a.title} data-discipline={a.discipline}>
+                      {body}
+                    </Link>
+                  )
+                }
+                if (a.href) {
+                  return (
+                    <a
+                      className={cls}
+                      key={a.title}
+                      href={a.href}
+                      data-discipline={a.discipline}
+                      {...(a.external
+                        ? { target: '_blank', rel: 'noopener noreferrer' }
+                        : {})}
+                    >
+                      {body}
+                    </a>
+                  )
+                }
+                return (
+                  <article className="teach-card reveal" key={a.title} data-discipline={a.discipline}>
+                    {body}
+                  </article>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- 05 Teaching ---------- */}
         <section className="section" id="teaching">
           <div className="wrap">
             <SectionHead id="teaching" />
@@ -325,7 +381,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- 05 Background ---------- */}
+        {/* ---------- 06 Background ---------- */}
         <section className="section" id="background">
           <div className="wrap">
             <SectionHead id="background" />
@@ -361,7 +417,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ---------- 06 Contact ---------- */}
+        {/* ---------- 07 Contact ---------- */}
         <section className="section" id="contact">
           <div className="wrap contact-inner">
             <SectionHead id="contact" />

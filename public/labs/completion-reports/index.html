@@ -797,6 +797,10 @@ td.up{color:var(--up);font-weight:700} td.down{color:var(--down);font-weight:700
         <strong>Choose your Moodle export, .xlsx or .ods</strong>
         <span>or drag it here</span>
       </label>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" id="sample-btn" type="button">Fill it with sample data</button>
+        <span id="sample-note" class="hint" style="margin:0"></span>
+      </div>
       <div id="file-info"></div>
     </div>
   </section>
@@ -1012,9 +1016,125 @@ td.up{color:var(--up);font-weight:700} td.down{color:var(--down);font-weight:700
   let timer = null;
   let lastReport = null;
 
+  /* ---------- Sample data --------------------------------------------------
+     A filled-in version of the report, for anyone who wants to see what it
+     does without a Moodle export to hand. Every student, group and mark below
+     is generated here and invented: four groups of made-up names, with
+     completion rates chosen to land in each of the four colour bands so the
+     legend has something to describe.
+
+     It builds a real .xlsx in memory and sends it through the same reader a
+     downloaded export goes through, so what appears is the tool working on a
+     file rather than a drawing of the output. Whatever was loaded before is
+     put aside and handed back by "Clear the sample data". */
+  /* The rates are set so the finished report reads well: mostly green, a few
+     ambers where a week dipped, and a single red. Weeks move both ways, so
+     the up and down markers in the legend both appear. A demo of a reporting tool
+     that showed a cohort falling apart would say the wrong thing about it.
+     Each rate is the share of a group's students with a mark, so the printed
+     percentage is that share against the active number, which is a little
+     higher than the number in the file. */
+  const SAMPLE_GROUPS = [
+    {code:"FY-A", n:24, active:26, lect:"A. Whitfield",  rate:[0.917,0.959,0.959,1.000], sub:[0.95,0.12]},
+    {code:"FY-B", n:22, active:24, lect:"R. Mensah",     rate:[0.909,0.864,0.909,0.955], sub:[0.94,0.15]},
+    {code:"FY-C", n:19, active:21, lect:"S. Okonkwo",    rate:[0.895,0.947,0.895,0.947], sub:[0.94,0.18]},
+    {code:"FY-D", n:17, active:20, lect:"J. Castellan",  rate:[0.941,0.941,0.882,0.765], sub:[0.97,0.22]},
+  ];
+  const SAMPLE_FIRST = ["Amara","Daniel","Priya","Tomasz","Grace","Leila","Marcus","Yusuf","Nadia",
+    "Oliver","Sofia","Ibrahim","Chloe","Mateo","Aisha","Ruben","Hannah","Kwame","Elena","Jonas",
+    "Mei","Samuel","Farah","Lucas","Zara","Theo","Noor","Felix"];
+  const SAMPLE_LAST = ["Okafor","Hughes","Shah","Nowak","Bennett","Haddad","Bell","Rahman","Lindqvist",
+    "Mercer","Alvarez","Dube","Whitaker","Rossi","Kaur","Ferreira","Doyle","Mensah","Petrov","Arnesen",
+    "Chen","Boateng","Aziz","Moreau","Ellis","Vance","Khalil","Baumann"];
+  const SAMPLE_COLS = ["Quiz: Week 1 Formative Quiz (Real)","Quiz: Week 2 Formative Quiz (Real)",
+    "Quiz: Week 3 Formative Quiz (Real)","Interactive Content: Week 4 Workbook (Real)"];
+  const SAMPLE_SUBS = ["Assignment: Business Report - First submission",
+    "Assignment: Business Report - Late submission"];
+  const SAMPLE_KEYS = ["fc-active","fc-lecturer","fc-order"];
+  const SAMPLE_BK = "fc-before-sample";
+  let sampleOn = false;
+
+  function sampleRows(){
+    const aoa = [["First name","Last name","Email address","Group Allocation"]
+      .concat(SAMPLE_COLS, SAMPLE_SUBS)];
+    let n = 0;
+    SAMPLE_GROUPS.forEach(g => {
+      for (let i = 0; i < g.n; i++){
+        const first = SAMPLE_FIRST[n % SAMPLE_FIRST.length];
+        const last  = SAMPLE_LAST[(n * 7 + 3) % SAMPLE_LAST.length];
+        /* A fixed spread rather than a random one, so the same numbers come
+           back every time and the colour bands do not move between visits. */
+        const place = g.n > 1 ? i / (g.n - 1) : 0;
+        const row = [first, last,
+          first.toLowerCase() + "." + last.toLowerCase() + "@example.ac.uk", g.code];
+        g.rate.forEach(rt => row.push(place < rt ? (5 + ((n * 13 + i * 5) % 51) / 10).toFixed(2) : "-"));
+        g.sub.forEach(rt => row.push(place < rt ? (40 + ((n * 17 + i * 3) % 46)).toFixed(2) : "-"));
+        aoa.push(row);
+        n++;
+      }
+    });
+    return aoa;
+  }
+
+  function loadSample(){
+    if (typeof XLSX === "undefined") {
+      $("#sample-note").textContent = "The spreadsheet reader did not load. Reload the page and try again.";
+      return;
+    }
+    try { store.set(SAMPLE_BK, JSON.stringify(SAMPLE_KEYS.map(k => store.get(k)))); } catch(e){}
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sampleRows()), "Grades");
+    const out = XLSX.write(wb, {bookType:"xlsx", type:"array"});
+    activeByCode = {}; lecturerByCode = {}; pasteOrder = SAMPLE_GROUPS.map(g => g.code);
+    SAMPLE_GROUPS.forEach(g => {
+      activeByCode[g.code] = String(g.active);
+      lecturerByCode[g.code] = g.lect;
+    });
+    sampleOn = true;
+    renderSampleBtn();
+    handleFile(new File([out], "Sample grades export.xlsx",
+      {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    changed();
+  }
+
+  function clearSample(){
+    let back = null;
+    try { back = JSON.parse(store.get(SAMPLE_BK) || "null"); } catch(e){}
+    /* Put back exactly what was there, including nothing: a key that held no
+       value before the sample is removed rather than left holding its groups. */
+    if (back) SAMPLE_KEYS.forEach((k, i) => {
+      if (back[i] != null) store.set(k, back[i]);
+      else try { localStorage.removeItem(k); } catch(e){}
+    });
+    try { localStorage.removeItem(SAMPLE_BK); } catch(e){}
+    try { activeByCode = JSON.parse(store.get("fc-active") || "{}") || {}; } catch(e){ activeByCode = {}; }
+    try { lecturerByCode = JSON.parse(store.get("fc-lecturer") || "{}") || {}; } catch(e){ lecturerByCode = {}; }
+    try { pasteOrder = JSON.parse(store.get("fc-order") || "[]") || []; } catch(e){ pasteOrder = []; }
+    /* Only what the sample itself loaded. Attendance reports and the week 3
+       upload came from the reader, so they are left where they are. */
+    rows = null; fileName = ""; formatives = []; fileGroups = [];
+    sampleOn = false;
+    renderSampleBtn();
+    $("#file-info").innerHTML = "";
+    fileInput.value = "";
+    renderAttInfo(); renderGroups(); build();
+  }
+
+  function renderSampleBtn(){
+    $("#sample-btn").textContent = sampleOn ? "Clear the sample data" : "Fill it with sample data";
+    $("#sample-note").textContent = sampleOn
+      ? "Every student, group and mark in this report is invented."
+      : "No export to hand? See the report filled in with made-up students.";
+  }
+
   /* ---------- File ---------- */
   const drop = $("#drop"), fileInput = $("#file");
-  fileInput.addEventListener("change", e => handleFile(e.target.files[0]));
+  fileInput.addEventListener("change", e => {
+    if (sampleOn) { sampleOn = false; renderSampleBtn(); }
+    handleFile(e.target.files[0]);
+  });
+  $("#sample-btn").addEventListener("click", () => { sampleOn ? clearSample() : loadSample(); });
+  renderSampleBtn();
   ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", e => { if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });

@@ -132,6 +132,8 @@ details summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--blue)}
     <p class="note" style="margin-top:0">Open PAC_2026_2027.xlsx. Students come from the PAC Students sheet, and every send is added to the Tracking Communication sheet. Columns such as Programme, Cohort and Campus become merge fields too.</p>
     <div class="row" style="margin-top:12px">
       <span class="btn primary file" id="wbBtn">Open workbook (.xlsx)<input id="wbFile" type="file" accept=".xlsx,.xlsm,.xls"></span>
+      <button class="btn" id="demoBtn" type="button">Fill it with sample data</button>
+      <span class="toast" id="wbToast"></span>
     </div>
     <details style="margin-top:12px"><summary>Use CSV files instead</summary>
       <div class="row" style="margin-top:8px">
@@ -641,7 +643,7 @@ let S={students:SAMPLE,extra:['Cohort'],sample:true,status:{},sel:0,tpls:[],tplN
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.students)S=Object.assign(S,s)}catch(e){}
 S.hist=S.hist||[];S.redo=S.redo||[];S.okEx=S.okEx||[];
 S.custom=S.custom||['VideoLink','BookingLink'];
-if(S.sample){S.students=SAMPLE;S.extra=['Cohort']}
+if(S.sample&&!S.demo){S.students=SAMPLE;S.extra=['Cohort']}
 S.copies=S.copies||[];
 S.sched=S.sched||JSON.parse(JSON.stringify(DEFAULT_SCHED));
 function canonNames(head){return head.map(h=>norm(h)=='loggedonsits'?'Logged on Student Notes':LOGCOLS.find(c=>norm(c)==norm(h))||String(h).trim())}
@@ -970,6 +972,8 @@ function renderCheck(){
 function renderStudents(){
   renderCheck();
   $('sampleBadge').hidden=!S.sample;
+  $('sampleBadge').textContent=S.demo?'Sample data':'Sample students';
+  if($('demoBtn'))$('demoBtn').textContent=S.demo?'Clear the sample data':'Fill it with sample data';
   const n=S.students.length,noEmail=S.students.filter(s=>!s.Email).length,noNum=S.students.filter(s=>!s.StudentNumber).length;
   $('stuInfo').textContent=S.sample?'Showing made-up sample students. Open your workbook to replace them.':n+' students loaded'+(S.stuSheet&&S.wbName?' from "'+S.stuSheet+'"':'')+(S.extra.length?'. Extra fields: '+S.extra.join(', '):'')+'.';
   const w=[];if(noEmail)w.push(noEmail+' student'+(noEmail>1?'s have':' has')+' no email address');if(noNum&&!S.sample)w.push(noNum+' without a student number, so they will be missing from the SITS list');
@@ -1139,7 +1143,7 @@ function triage(text,att,credits){
   if(/mitigat|extenuating|\bec claim|\becs?\b/.test(t)){why.push('Mitigating circumstances');up('blue')}
   return{level:lv,why,zero,resit}}
 async function readPdfs(files){
-  if(S.sample||!S.students.length){toast('pdfToast','Open your workbook in step 1 first, so the PDFs can be matched to your students.',1);return}
+  if((S.sample&&!S.demo)||!S.students.length){toast('pdfToast','Open your workbook in step 1 first, so the PDFs can be matched to your students.',1);return}
   S360IDS=S.students.map(s=>idKey(s.StudentNumber)).filter(Boolean).map(k=>new RegExp('(?<![A-Za-z0-9])'+k.split('').map(c=>c.replace(/[^A-Za-z0-9]/g,'\\$&')).join('\\s*')+'(?![0-9])','gi'));
   const known=new Map(S.students.map((s,i)=>[idKey(s.StudentNumber),i]).filter(([k])=>k));
   const recs={},unknown=new Set(),names=[];let pages=0;
@@ -1414,7 +1418,7 @@ $('qlAll').onclick=()=>{$('qlList').querySelectorAll('[data-q]').forEach(c=>QL.a
 $('qlNone').onclick=()=>{QL.clear();renderQL()};
 $('qlType').onchange=e=>{const m={'Email':'Email','Calendly booking':'Calendly','Drop-in session':'Teams call','Quick chat':'On campus'}[e.target.value];if(m)$('qlMethod').value=m};
 $('qlAdd').onclick=()=>{
-  if(S.sample)return toast('qlToast','Open your workbook first, so the log goes to your real students.',1);
+  if(S.sample&&!S.demo)return toast('qlToast','Open your workbook first, so the log goes to your real students.',1);
   if(!QL.size)return toast('qlToast','Choose at least one student.',1);
   const d=$('qlDate').value;if(!d)return toast('qlToast','Choose a date.',1);const [y,m,dd]=d.split('-');
   const added=[];
@@ -1426,6 +1430,102 @@ $('qlAdd').onclick=()=>{
   QL.clear();$('qlNotes').value='';$('qlPurpose').value='';$('qlDur').value='';$('qlSits').checked=false;$('qlFollow').checked=false;render()};
 $('qlUndo').onclick=()=>{if(!qlLast)return;S.log=S.log.filter(r=>!qlLast.includes(r));toast('qlToast','Removed '+qlLast.length+' row'+(qlLast.length>1?'s':'')+'.');qlLast=null;$('qlUndo').hidden=true;render()};$('unmarkBtn').onclick=unmark;
 
+
+/* ---------- Sample data ----------------------------------------------------
+   A filled-in version of the tool for anyone who wants to see what it does
+   without a real student list to hand. Every name, number and note below is
+   invented. The students keep the example.ac.uk addresses and zero-padded
+   numbers the built-in sample list already uses, so nothing here could be
+   mistaken for a real cohort.
+
+   It writes to the same state a real workbook would, so what you see is the
+   tool working rather than a picture of it. Anything already loaded is put
+   aside first and handed back by "Clear the sample data". */
+const DEMO_STUDENTS=[
+ {FirstName:'Amara',LastName:'Okafor',Email:'amara.okafor@example.ac.uk',StudentNumber:'00000001',Cohort:'202509'},
+ {FirstName:'Daniel',LastName:'Hughes',Email:'daniel.hughes@example.ac.uk',StudentNumber:'00000002',Cohort:'202601'},
+ {FirstName:'Priya',LastName:'Shah',Email:'priya.shah@example.ac.uk',StudentNumber:'00000003',Cohort:'202605'},
+ {FirstName:'Tomasz',LastName:'Nowak',Email:'tomasz.nowak@example.ac.uk',StudentNumber:'00000004',Cohort:'202511'},
+ {FirstName:'Grace',LastName:'',Email:'',StudentNumber:'00000005',Cohort:'202605'},
+ {FirstName:'Leila',LastName:'Haddad',Email:'leila.haddad@example.ac.uk',StudentNumber:'00000006',Cohort:'202509'},
+ {FirstName:'Marcus',LastName:'Bell',Email:'marcus.bell@example.ac.uk',StudentNumber:'00000007',Cohort:'202601'},
+ {FirstName:'Yusuf',LastName:'Rahman',Email:'yusuf.rahman@example.ac.uk',StudentNumber:'00000008',Cohort:'202605'}];
+
+/* What a Student360 read would have found. The spread is deliberate: two to
+   call, two to keep an eye on, the rest on track. */
+const R=(level,badge,att,why,snip,zero,resit)=>
+ ({level,badge,att,why,snip,zero,resit,nameOk:true});
+const DEMO_RECS={
+ '00000001':R('green','',86.4,[],'Attendance 86.40%. Assmt 68.00 / Mod 71.00. No concerns recorded.',false,false),
+ '00000002':R('red','Needs Call',41.2,['Low attendance (41.20%)','0.00 Assmt/Mod marks (zero credits)'],
+   'Attendance 41.20%. Assmt 0.00 / Mod 0.00. Zero credits. Flagged as disengaged.',true,false),
+ '00000003':R('blue','',68.0,['Borderline attendance (68.00%)'],
+   'Attendance 68.00%. Assmt 54.00 / Mod 58.00. Engagement band Medium.',false,false),
+ '00000004':R('amber','Resit Assistance',77.5,['Marks below 40% (36.00 / 38.00)'],
+   'Attendance 77.50%. Assmt 36.00 / Mod 38.00. Referred for resit in January.',false,true),
+ '00000005':R('green','',91.0,[],'Attendance 91.00%. Assmt 74.00 / Mod 76.00. No concerns recorded.',false,false),
+ '00000006':R('red','Needs Call',52.3,['Low attendance (52.30%)','Concern or disengagement noted'],
+   'Attendance 52.30%. Assmt 44.00 / Mod 41.00. Cause for concern raised by module lead.',false,false),
+ '00000007':R('blue','',72.8,['Borderline attendance (72.80%)','Late submission'],
+   'Attendance 72.80%. Assmt 61.00 / Mod 59.00. One late submission.',false,false),
+ '00000008':R('green','',88.9,[],'Attendance 88.90%. Assmt 70.00 / Mod 73.00. No concerns recorded.',false,false)};
+
+/* A few weeks of contacts already logged, so the tracking table and the
+   counts have something in them. */
+const DEMO_LOG=[
+ ['02/12/2026','09:40','00000001','Amara','Okafor','Email','Email (Outlook web)','Welcome email','Welcome sent, video link included.','PAC','',''],
+ ['02/12/2026','09:41','00000002','Daniel','Hughes','Email','Email (Outlook web)','Welcome email','Welcome sent.','PAC','',''],
+ ['02/12/2026','09:41','00000003','Priya','Shah','Email','Email (Outlook web)','Welcome email','Welcome sent.','PAC','',''],
+ ['09/12/2026','14:10','00000002','Daniel','Hughes','1:1 meeting','On campus','Zero credit call','No credits yet. Talked through resit options and booked a follow-up.','PAC','25','yes'],
+ ['09/12/2026','15:05','00000004','Tomasz','Nowak','1:1 meeting','Teams call','Resit call','Resit in January. Sent the module reading list.','PAC','20','yes'],
+ ['10/12/2026','11:20','00000006','Leila','Haddad','Quick chat','On campus','Check-in call','Missed two weeks. Family circumstances, signposted to wellbeing.','PAC','15','yes'],
+ ['11/12/2026','16:00','00000003','Priya','Shah','Drop-in session','Teams call','Drop-in session','Attendance picking up. No action needed.','PAC','10',''],
+ ['15/12/2026','10:30','00000007','Marcus','Bell','Email','Email (Outlook web)','Check-in call','Late submission noted, extension agreed.','PAC','',''],
+ ['16/12/2026','13:45','00000002','Daniel','Hughes','Follow-up','Phone','Zero credit call','Follow-up call. Has registered for the resit.','PAC','12','yes'],
+ ['17/12/2026','09:15','00000001','Amara','Okafor','1:1 meeting','On campus','1:1 meeting','On track. Talked about semester 4 options.','PAC','30','yes'],
+ ['18/12/2026','14:30','00000006','Leila','Haddad','Follow-up','Teams call','Check-in call','Back in class. Will review again in week 3.','Student','18','yes'],
+ ['19/12/2026','11:00','00000008','Yusuf','Rahman','Email','Email (Outlook web)','End of semester check-in','Check-in sent.','PAC','','']];
+
+const BK=KEY+'-before-sample';
+function demoRow(a){
+  const o={_b:0,_i:0};
+  S.logHead.forEach(h=>o[h]='');
+  const put=(n,v)=>{const c=col(n);if(c)o[c]=v};
+  put('Date',a[0]);put('Time',a[1]);put('Student Number',a[2]);put('First Name',a[3]);
+  put('Last Name',a[4]);put('Contact Type',a[5]);put('Method',a[6]);put('Purpose',a[7]);
+  put('Notes',a[8]);put('Initiated By',a[9]);put('Duration (mins)',a[10]);
+  put('Logged on Student Notes',a[11]?'Yes':'');
+  return o;
+}
+function loadDemo(){
+  try{localStorage.setItem(BK,JSON.stringify(S))}catch(e){}
+  S.demo=true;S.sample=true;
+  S.students=DEMO_STUDENTS.map(x=>Object.assign({},x));
+  S.extra=['Cohort'];S.excl=[];S.sel=0;
+  S.pdf={files:['Student360 sample.pdf'],at:'19/12/2026',recs:Object.assign({},DEMO_RECS),unknown:[]};
+  S.log=DEMO_LOG.map(demoRow);
+  S.status={0:'sent',1:'sent',2:'sent'};
+  /* Open the steps the sample data fills, so it is visible without hunting
+     for it. render() does not touch the open/closed state, so this is its
+     own call. */
+  S.openSteps={1:true,2:true,3:true};
+  applySteps();
+  render();
+}
+function clearDemo(){
+  let back=null;
+  try{back=JSON.parse(localStorage.getItem(BK)||'null')}catch(e){}
+  if(back){S=Object.assign({},back);S.demo=false}
+  else{S.demo=false;S.sample=true;S.students=SAMPLE;S.extra=['Cohort'];
+       S.pdf=null;S.log=[];S.status={}}
+  try{localStorage.removeItem(BK)}catch(e){}
+  applySteps();
+  render();
+}
+$('demoBtn').onclick=()=>{
+  if(S.demo){clearDemo();toast('wbToast','Sample data cleared.')}
+  else{loadDemo();toast('wbToast','Sample data loaded. Every name and note in it is invented. Open your own workbook in step 1 to replace it.')}
+};
 
 
 render();

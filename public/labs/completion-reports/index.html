@@ -1052,6 +1052,7 @@ td.up{color:var(--up);font-weight:700} td.down{color:var(--down);font-weight:700
     "Assignment: Business Report - Late submission"];
   const SAMPLE_KEYS = ["fc-active","fc-lecturer","fc-order"];
   const SAMPLE_BK = "fc-before-sample";
+  const SAMPLE_ON = "fc-sample-on";
   let sampleOn = false;
 
   function sampleRows(){
@@ -1076,12 +1077,14 @@ td.up{color:var(--up);font-weight:700} td.down{color:var(--down);font-weight:700
     return aoa;
   }
 
-  function loadSample(){
+  function loadSample(again){
     if (typeof XLSX === "undefined") {
       $("#sample-note").textContent = "The spreadsheet reader did not load. Reload the page and try again.";
       return;
     }
-    try { store.set(SAMPLE_BK, JSON.stringify(SAMPLE_KEYS.map(k => store.get(k)))); } catch(e){}
+    /* Only on the first load, so rebuilding after a reload does not save the
+       sample's own numbers over what was put aside. */
+    if (!again) try { store.set(SAMPLE_BK, JSON.stringify(SAMPLE_KEYS.map(k => store.get(k)))); } catch(e){}
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sampleRows()), "Grades");
     const out = XLSX.write(wb, {bookType:"xlsx", type:"array"});
@@ -1091,6 +1094,7 @@ td.up{color:var(--up);font-weight:700} td.down{color:var(--down);font-weight:700
       lecturerByCode[g.code] = g.lect;
     });
     sampleOn = true;
+    store.set(SAMPLE_ON, "1");
     renderSampleBtn();
     handleFile(new File([out], "Sample grades export.xlsx",
       {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
@@ -1106,7 +1110,7 @@ td.up{color:var(--up);font-weight:700} td.down{color:var(--down);font-weight:700
       if (back[i] != null) store.set(k, back[i]);
       else try { localStorage.removeItem(k); } catch(e){}
     });
-    try { localStorage.removeItem(SAMPLE_BK); } catch(e){}
+    try { localStorage.removeItem(SAMPLE_BK); localStorage.removeItem(SAMPLE_ON); } catch(e){}
     try { activeByCode = JSON.parse(store.get("fc-active") || "{}") || {}; } catch(e){ activeByCode = {}; }
     try { lecturerByCode = JSON.parse(store.get("fc-lecturer") || "{}") || {}; } catch(e){ lecturerByCode = {}; }
     try { pasteOrder = JSON.parse(store.get("fc-order") || "[]") || []; } catch(e){ pasteOrder = []; }
@@ -1135,6 +1139,10 @@ td.up{color:var(--up);font-weight:700} td.down{color:var(--down);font-weight:700
   });
   $("#sample-btn").addEventListener("click", () => { sampleOn ? clearSample() : loadSample(); });
   renderSampleBtn();
+  /* The export is not stored, only the group numbers are, so a reload would
+     leave the sample's active counts and lecturers on screen with no report.
+     Build it again instead. */
+  if (store.get(SAMPLE_ON)) loadSample(true);
   ["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
   ["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
   drop.addEventListener("drop", e => { if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });

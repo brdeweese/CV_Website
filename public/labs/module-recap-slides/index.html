@@ -376,6 +376,10 @@ table.sl-t.tight th,table.sl-t.tight td{padding:.5cqw .35cqw}
         <strong>Choose the completion report .xlsx</strong>
         <span>or drag it here</span>
       </label>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" id="sample-btn" type="button">Fill it with sample data</button>
+        <span id="sample-note" class="hint" style="margin:0"></span>
+      </div>
       <div id="file-info"></div>
     </div>
   </section>
@@ -594,8 +598,145 @@ BH3E1	58%	70%	79%	51"></textarea>
     return {dates, rows};
   }
 
+  /* ---------- Sample data --------------------------------------------------
+     A built deck for anyone who wants to see what this makes without a
+     completion report export to hand. Every group, number and name below is
+     invented.
+
+     It writes a real .xlsx with the three sheets this reads, then sends it
+     through the same reader a downloaded export goes through, so the slides
+     are built the way they always are. The group codes carry the campus
+     prefixes the campus slide looks for, so that slide has something to
+     compare. The numbers sit mostly on target, with one group short and a
+     single figure below the warning band, because a deck showing a module
+     falling apart would say the wrong thing about the tool.
+
+     Whatever was set before is put aside and handed back by "Clear the
+     sample data". */
+  const S_GROUPS = [
+    // code, active, inFile, first%, late%, total%, 4 formative %, satt, pass, passAll, mark, meeting verdicts
+    {code:"BH01", active:26, inFile:25, first:96, late:8,  total:100, form:[96,92,88,85], satt:90, pass:92, passAll:100, mark:68, meet:["Yes","Yes","Yes","Yes"]},
+    {code:"BH02", active:24, inFile:23, first:92, late:12, total:96,  form:[92,88,83,79], satt:88, pass:88, passAll:96,  mark:64, meet:["Yes","Yes","Partially","Yes"]},
+    {code:"LD01", active:22, inFile:21, first:95, late:9,  total:100, form:[95,91,86,82], satt:91, pass:90, passAll:100, mark:66, meet:["Yes","Yes","Yes","No"]},
+    {code:"LD02", active:21, inFile:20, first:90, late:14, total:95,  form:[90,86,81,76], satt:86, pass:86, passAll:95,  mark:62, meet:["Yes","Partially","Yes","Yes"]},
+    {code:"LN01", active:25, inFile:24, first:93, late:10, total:97,  form:[93,89,84,80], satt:89, pass:89, passAll:97,  mark:65, meet:["Yes","Yes","Yes","Yes"]},
+    {code:"LN02", active:20, inFile:18, first:85, late:18, total:92,  form:[85,80,75,71], satt:80, pass:82, passAll:93,  mark:58, meet:["Yes","No","Yes","Partially"]},
+    {code:"MN01", active:18, inFile:15, first:82, late:22, total:88,  form:[82,77,72,68], satt:78, pass:80, passAll:90,  mark:48, meet:["Partially","Yes","No","Yes"]},
+  ];
+  const S_FORM_COLS = ["Wk1 Quiz","Wk2 Quiz","Wk3 Quiz","Wk4 Workbook"];
+  const S_SUB_COLS  = ["Business Report - First submission","Business Report - Late submission"];
+  const S_DATES = ["05 Dec 2026","12 Dec 2026","09 Jan 2027","16 Jan 2027"];
+  const S_FIELDS = {"f-mod":"BTM0FYT","f-name":"Foundation Year Tourism Project","f-coh":"Jan 2026"};
+  const S_BK = "rc-before-sample";
+  const S_ON = "rc-sample-on";
+  let sampleOn = false;
+
+  const sDone = (pct, active) => Math.round(pct * active / 100);
+
+  /* A completion sheet: two header rows, then a row per group, then the
+     All groups row the reader skips. */
+  function sheetPairs(cols, pick, pctLabel){
+    const h1 = ["", "", ""], h2 = ["Group", "Active students", "Students in file"];
+    cols.forEach(c => { h1.push(c, ""); h2.push("Completed", pctLabel); });
+    const aoa = [h1, h2];
+    S_GROUPS.forEach(g => {
+      const row = [g.code, g.active, g.inFile];
+      pick(g).forEach(p => row.push(sDone(p, g.active), p));
+      aoa.push(row);
+    });
+    const tot = S_GROUPS.reduce((s2, g) => s2 + g.active, 0);
+    const all = ["All groups", tot, S_GROUPS.reduce((s2, g) => s2 + g.inFile, 0)];
+    cols.forEach((c, i) => {
+      const done = S_GROUPS.reduce((s2, g) => s2 + sDone(pick(g)[i], g.active), 0);
+      all.push(done, r1(done / tot * 100));
+    });
+    aoa.push(all);
+    return aoa;
+  }
+
+  function sheetMeetings(){
+    const h = ["Group", "Lecturer"].concat(S_DATES, ["Yes", "Partially", "No", "% attended", "% in full"]);
+    const aoa = [h];
+    S_GROUPS.forEach(g => {
+      const yes = g.meet.filter(v => v === "Yes").length;
+      const part = g.meet.filter(v => v === "Partially").length;
+      const no = g.meet.filter(v => v === "No").length;
+      aoa.push([g.code, ""].concat(g.meet,
+        [yes, part, no, r1((yes + part) / g.meet.length * 100), r1(yes / g.meet.length * 100)]));
+    });
+    return aoa;
+  }
+
+  function loadSample(again){
+    if (typeof XLSX === "undefined") {
+      $("#sample-note").textContent = "The spreadsheet reader did not load. Reload the page and try again.";
+      return;
+    }
+    /* Only on the first load. Rebuilding after a reload must not save the
+       sample's own values over what was put aside. */
+    if (!again) {
+      const keys = ["rc-att", "rc-first-col"].concat(Object.keys(S_FIELDS).map(k => "rc-" + k));
+      try { store.set(S_BK, JSON.stringify(keys.map(k => store.get(k)))); } catch(e){}
+    }
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,
+      XLSX.utils.aoa_to_sheet(sheetPairs(S_SUB_COLS.concat("Total submissions"),
+        g => [g.first, g.late, g.total], "% submitted")), "Summative completion");
+    XLSX.utils.book_append_sheet(wb,
+      XLSX.utils.aoa_to_sheet(sheetPairs(S_FORM_COLS, g => g.form, "% complete")), "Formative completion");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheetMeetings()), "Meeting attendance");
+    const out = XLSX.write(wb, {bookType:"xlsx", type:"array"});
+
+    Object.keys(S_FIELDS).forEach(id => { $("#" + id).value = S_FIELDS[id]; store.set("rc-" + id, S_FIELDS[id]); });
+    const paste = ["Group\tAttendance\tPass rate\tOverall pass\tAverage mark"]
+      .concat(S_GROUPS.map(g => [g.code, g.satt, g.pass, g.passAll, g.mark].join("\t"))).join("\n");
+    attBox.value = paste; store.set("rc-att", paste);
+
+    sampleOn = true;
+    store.set(S_ON, "1");
+    renderSampleBtn();
+    handle(new File([out], "Sample completion report.xlsx",
+      {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+  }
+
+  function clearSample(){
+    const keys = ["rc-att", "rc-first-col"].concat(Object.keys(S_FIELDS).map(k => "rc-" + k));
+    let back = null;
+    try { back = JSON.parse(store.get(S_BK) || "null"); } catch(e){}
+    keys.forEach((k, i) => {
+      const v = back ? back[i] : null;
+      if (v != null) store.set(k, v); else try { localStorage.removeItem(k); } catch(e){}
+    });
+    try { localStorage.removeItem(S_BK); localStorage.removeItem(S_ON); } catch(e){}
+    Object.keys(S_FIELDS).forEach(id => { $("#" + id).value = store.get("rc-" + id) || ""; });
+    attBox.value = store.get("rc-att") || "";
+    data = null;
+    sampleOn = false;
+    renderSampleBtn();
+    $("#file-info").innerHTML = "";
+    $("#file").value = "";
+    fillFirstCol();
+    render();
+  }
+
+  function renderSampleBtn(){
+    $("#sample-btn").textContent = sampleOn ? "Clear the sample data" : "Fill it with sample data";
+    $("#sample-note").textContent = sampleOn
+      ? "Every group and number in these slides is invented."
+      : "No export to hand? See the slides built from made-up groups.";
+  }
+
+  $("#sample-btn").addEventListener("click", () => { sampleOn ? clearSample() : loadSample(); });
+  renderSampleBtn();
+  /* The slides are not stored, only the settings are, so a reload would leave
+     the sample's module and pasted figures on screen with nothing built from
+     them. Build it again instead. */
+  if (store.get(S_ON)) loadSample(true);
+
   function handle(file){
     if (!file) return;
+    if (sampleOn && file.name !== "Sample completion report.xlsx") { sampleOn = false; renderSampleBtn(); }
     if (!/\.xlsx$/i.test(file.name)) {
       fail(`<p><strong>${esc(file.name)}</strong> is not an .xlsx file.</p><p>Use the Excel download from the completion report, not the PDF.</p>`);
       return;

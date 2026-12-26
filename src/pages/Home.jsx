@@ -273,7 +273,6 @@ export default function Home() {
               {aiProjects.map((a) => {
                 const body = (
                   <>
-                    <DisciplineTag id={a.discipline} id2={a.discipline2} />
                     <h3 className="teach-title">{a.title}</h3>
                     <p>{a.description}</p>
                     {a.cta && (
